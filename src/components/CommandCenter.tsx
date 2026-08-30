@@ -59,15 +59,16 @@ export function CommandCenter() {
     }
   }
 
-  // Apply Proposal
   const handleApplyProposal = async (proposalId: string) => {
     try {
       const res = await fetch(`/api/proposals/${proposalId}/apply`, { method: 'POST' })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || 'Failed to apply proposal')
       await refetch()
+      return result
     } catch (err: any) {
       alert(`Error applying plan: ${err.message}`)
+      throw err
     }
   }
 

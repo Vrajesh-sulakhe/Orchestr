@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient, Priority, ProjectStatus } from '@prisma/client'
+import { triggerAgentMonitor } from '@/lib/monitor'
 
 const prisma = new PrismaClient()
 
@@ -30,6 +31,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         })
       }
     })
+
+    // Trigger Proactive Agent Monitor in background
+    triggerAgentMonitor()
 
     return NextResponse.json(updatedProject)
   } catch (error: any) {

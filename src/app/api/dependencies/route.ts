@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient, DependencyType } from '@prisma/client'
+import { triggerAgentMonitor } from '@/lib/monitor'
 
 const prisma = new PrismaClient()
 
@@ -90,6 +91,9 @@ export async function POST(req: NextRequest) {
       }
     })
 
+    // Trigger Proactive Agent Monitor in background
+    triggerAgentMonitor()
+
     return NextResponse.json(dependency)
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -109,6 +113,10 @@ export async function DELETE(req: NextRequest) {
         details: JSON.stringify({ dependencyId: id })
       }
     })
+
+    // Trigger Proactive Agent Monitor in background
+    triggerAgentMonitor()
+
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

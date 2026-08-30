@@ -34,31 +34,41 @@ export interface EmployeeWorkload {
   }[]
 }
 
-export async function getTeamWorkload(): Promise<EmployeeWorkload[]> {
+export async function getTeamWorkload(simulatedAssignments?: Record<string, string>): Promise<EmployeeWorkload[]> {
   const employees = await prisma.employee.findMany({
-    include: {
-      skills: { include: { skill: true } },
-      tasks: {
-        where: {
-          status: { notIn: ['DONE'] }
-        },
-        include: {
-          project: true,
-          dependedBy: true
-        }
-      }
-    },
+    include: { skills: { include: { skill: true } } },
     orderBy: { name: 'asc' }
   })
 
+  const allActiveTasks = await prisma.task.findMany({
+    where: { status: { notIn: ['DONE'] } },
+    include: { project: true, dependedBy: true }
+  })
+
+  // Distribute tasks to employees based on simulated assignments or current db state
+  const employeeTasksMap = new Map<string, typeof allActiveTasks>()
+  employees.forEach(emp => employeeTasksMap.set(emp.id, []))
+
+  for (const task of allActiveTasks) {
+    const effectiveAssigneeId = simulatedAssignments && simulatedAssignments[task.id] !== undefined
+      ? simulatedAssignments[task.id]
+      : task.assigneeId
+
+    if (effectiveAssigneeId && employeeTasksMap.has(effectiveAssigneeId)) {
+      employeeTasksMap.get(effectiveAssigneeId)!.push(task)
+    }
+  }
+
   return employees.map((emp) => {
-    const allocatedHours = emp.tasks.reduce((sum, t) => sum + t.remainingHours, 0)
+    const empTasks = employeeTasksMap.get(emp.id) || []
+    
+    const allocatedHours = empTasks.reduce((sum, t) => sum + t.remainingHours, 0)
     const horizonCapacityHours = (emp.weeklyCapacityHours / 7) * PLANNING_HORIZON_DAYS
     const utilization = horizonCapacityHours > 0 ? (allocatedHours / horizonCapacityHours) * 100 : 0
     const availableCapacity = Math.max(0, horizonCapacityHours - allocatedHours)
 
-    const blockingTasksCount = emp.tasks.filter((t) => t.dependedBy.length > 0).length
-    const criticalPathTasksCount = emp.tasks.filter(
+    const blockingTasksCount = empTasks.filter((t) => t.dependedBy.length > 0).length
+    const criticalPathTasksCount = empTasks.filter(
       (t) => t.dependedBy.length > 0 && (t.priority === 'CRITICAL' || t.priority === 'HIGH')
     ).length
 
@@ -84,10 +94,10 @@ export async function getTeamWorkload(): Promise<EmployeeWorkload[]> {
       utilization: Math.round(utilization * 10) / 10,
       status,
       isOverloaded: utilization > 100,
-      activeTasksCount: emp.tasks.length,
+      activeTasksCount: empTasks.length,
       criticalPathTasksCount,
       blockingTasksCount,
-      activeTasks: emp.tasks.map((t) => ({
+      activeTasks: empTasks.map((t) => ({
         id: t.id,
         title: t.title,
         projectName: t.project.name,

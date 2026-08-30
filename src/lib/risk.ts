@@ -88,7 +88,7 @@ function calculateCriticalPath(tasks: (Task & { dependedBy: { dependentTaskId: s
   return { criticalPathHours: longestPathHours, criticalPathTasks }
 }
 
-export async function getProjectRisk(projectId: string): Promise<ProjectRiskReport> {
+export async function getProjectRisk(projectId: string, simulatedAssignments?: Record<string, string>): Promise<ProjectRiskReport> {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
     include: {
@@ -105,21 +105,30 @@ export async function getProjectRisk(projectId: string): Promise<ProjectRiskRepo
 
   if (!project) throw new Error(`Project with ID ${projectId} not found`)
 
-  const workloads = await getTeamWorkload()
+  const workloads = await getTeamWorkload(simulatedAssignments)
   const workloadMap = new Map<string, EmployeeWorkload>(workloads.map((w) => [w.employeeId, w]))
+
+  // Apply simulated assignments to the tasks in memory
+  const effectiveTasks = project.tasks.map(t => {
+    if (simulatedAssignments && simulatedAssignments[t.id] !== undefined) {
+      const newAssigneeId = simulatedAssignments[t.id] || null;
+      return { ...t, assigneeId: newAssigneeId };
+    }
+    return t;
+  })
 
   const now = new Date()
   const daysUntilDeadline = Math.max(1, differenceInCalendarDays(project.deadline, now))
   const businessDaysUntilDeadline = Math.max(1, differenceInBusinessDays(project.deadline, now))
 
-  const incompleteTasks = project.tasks.filter((t) => t.status !== 'DONE')
-  const completedTasks = project.tasks.filter((t) => t.status === 'DONE').length
-  const inProgressTasks = project.tasks.filter((t) => t.status === 'IN_PROGRESS').length
-  const blockedTasks = project.tasks.filter((t) => t.status === 'BLOCKED').length
+  const incompleteTasks = effectiveTasks.filter((t) => t.status !== 'DONE')
+  const completedTasks = effectiveTasks.filter((t) => t.status === 'DONE').length
+  const inProgressTasks = effectiveTasks.filter((t) => t.status === 'IN_PROGRESS').length
+  const blockedTasks = effectiveTasks.filter((t) => t.status === 'BLOCKED').length
   const totalRemainingHours = incompleteTasks.reduce((sum, t) => sum + t.remainingHours, 0)
 
   // Critical path analysis
-  const { criticalPathHours, criticalPathTasks } = calculateCriticalPath(incompleteTasks)
+  const { criticalPathHours, criticalPathTasks } = calculateCriticalPath(incompleteTasks as any)
 
   let riskScore = 0
   const reasons: string[] = []

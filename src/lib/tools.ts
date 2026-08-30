@@ -8,18 +8,30 @@ const prisma = new PrismaClient()
 
 // Generates a robust SHA-256 hash of the current database state for tasks, assignments, deadlines, and capacities
 export async function generateStateHash(): Promise<string> {
-  const [tasks, employees] = await Promise.all([
+  const [tasks, employees, projects] = await Promise.all([
     prisma.task.findMany({
-      select: { id: true, assigneeId: true, remainingHours: true, deadline: true, status: true },
+      select: { 
+        id: true, assigneeId: true, remainingHours: true, deadline: true, status: true,
+        requiredSkills: { select: { skillId: true }, orderBy: { skillId: 'asc' } },
+        dependsOn: { select: { sourceTaskId: true }, orderBy: { sourceTaskId: 'asc' } },
+        dependedBy: { select: { dependentTaskId: true }, orderBy: { dependentTaskId: 'asc' } }
+      },
       orderBy: { id: 'asc' }
     }),
     prisma.employee.findMany({
-      select: { id: true, weeklyCapacityHours: true },
+      select: { 
+        id: true, weeklyCapacityHours: true,
+        skills: { select: { skillId: true }, orderBy: { skillId: 'asc' } }
+      },
+      orderBy: { id: 'asc' }
+    }),
+    prisma.project.findMany({
+      select: { id: true, priority: true, deadline: true, status: true },
       orderBy: { id: 'asc' }
     })
   ])
 
-  const payload = JSON.stringify({ tasks, employees })
+  const payload = JSON.stringify({ tasks, employees, projects })
   return crypto.createHash('sha256').update(payload).digest('hex')
 }
 

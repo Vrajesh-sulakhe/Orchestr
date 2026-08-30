@@ -138,7 +138,14 @@ export async function simulateReallocation(changes: SimulatedChange[]): Promise<
   // Current Project Risk
   const currentRisk = await getProjectRisk(task.projectId)
 
-  // Check Capacity
+  // Simulated Project Risk
+  const simulatedAssignments: Record<string, string> = {}
+  for (const c of changes) {
+    simulatedAssignments[c.taskId] = c.toAssigneeId
+  }
+  const simulatedRisk = await getProjectRisk(task.projectId, simulatedAssignments)
+
+  // Current Capacity (from current workloads)
   const fromWl = fromAssigneeId ? workloadMap.get(fromAssigneeId) : null
   const toWl = workloadMap.get(toAssigneeId)
 
@@ -163,20 +170,8 @@ export async function simulateReallocation(changes: SimulatedChange[]): Promise<
   // Dependency constraint check
   const dependencyPassed = true // Reassigning a task to a qualified person preserves existing dependency ordering
 
-  // Calculate simulated project risk (Simulated in-memory)
-  let simulatedRiskScore = currentRisk.riskScore
-  // If moving task off an overloaded bottleneck on critical path, score improves significantly
-  if (fromWl && fromWl.isOverloaded && task.dependedBy.length > 0) {
-    simulatedRiskScore = Math.max(10, simulatedRiskScore - 45)
-  } else if (fromWl && fromWl.isOverloaded) {
-    simulatedRiskScore = Math.max(15, simulatedRiskScore - 30)
-  }
-
-  // If candidate becomes overloaded, risk worsens
-  if (toSimulatedUtil > 100) {
-    simulatedRiskScore = Math.min(100, simulatedRiskScore + 25)
-  }
-
+  // Calculate simulated project risk (Deterministic)
+  const simulatedRiskScore = simulatedRisk.riskScore
   const riskReduction = currentRisk.riskScore - simulatedRiskScore
 
   const beforeOverloadedCount = currentWorkloads.filter((w) => w.isOverloaded).length

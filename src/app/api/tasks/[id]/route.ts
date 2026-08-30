@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient, Priority, TaskStatus } from '@prisma/client'
+import { triggerAgentMonitor } from '@/lib/monitor'
+import { checkSkillCompatibility, simulateReallocation } from '@/lib/optimization'
 
 const prisma = new PrismaClient()
 
@@ -32,9 +34,39 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     if (body.description !== undefined) updateData.description = body.description
     if (body.projectId !== undefined) updateData.projectId = body.projectId
     if (body.assigneeId !== undefined) {
-      updateData.assigneeId = body.assigneeId || null
-      if (body.assigneeId !== currentTask.assigneeId) {
-        updateData.assignedAt = body.assigneeId ? new Date() : null
+      const newAssigneeId = body.assigneeId || null
+      
+      // Constraint Validation for Reassignment
+      if (newAssigneeId && newAssigneeId !== currentTask.assigneeId) {
+        if (!body.forceOverride) {
+          const skillCheck = await checkSkillCompatibility(id, newAssigneeId)
+          if (!skillCheck.passed) {
+            return NextResponse.json({ error: `CONSTRAINT_FAILED: ${skillCheck.details}` }, { status: 400 })
+          }
+
+          const simulation = await simulateReallocation([{
+            taskId: id,
+            fromAssigneeId: currentTask.assigneeId,
+            toAssigneeId: newAssigneeId
+          }])
+
+          if (!simulation.capacityCompatibility.passed) {
+            return NextResponse.json({ error: `CONSTRAINT_FAILED: ${simulation.capacityCompatibility.details}` }, { status: 400 })
+          }
+        } else {
+          // Log manual override
+          await prisma.auditLog.create({
+            data: {
+              action: 'MANUAL_CONSTRAINT_OVERRIDE',
+              details: JSON.stringify({ taskId: id, targetAssignee: newAssigneeId })
+            }
+          })
+        }
+      }
+
+      updateData.assigneeId = newAssigneeId
+      if (newAssigneeId !== currentTask.assigneeId) {
+        updateData.assignedAt = newAssigneeId ? new Date() : null
       }
     }
     if (body.estimatedHours !== undefined) updateData.estimatedHours = Number(body.estimatedHours)
@@ -74,6 +106,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         })
       }
     })
+
+    // Trigger Proactive Agent Monitor in background
+    triggerAgentMonitor()
 
     return NextResponse.json(updatedTask)
   } catch (error: any) {

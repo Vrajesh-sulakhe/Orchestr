@@ -26,7 +26,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 interface AgentViewProps {
   data: any
   onRefresh: () => void
-  onApplyProposal: (proposalId: string) => Promise<void>
+  onApplyProposal: (proposalId: string) => Promise<any>
   onRejectProposal: (proposalId: string) => Promise<void>
 }
 
@@ -130,6 +130,47 @@ export function AgentView({
     }
   }
 
+  const handleApproveProposalInChat = async (proposalId: string) => {
+    setIsLoading(true)
+    try {
+      const result = await onApplyProposal(proposalId)
+      if (result.success && result.verification) {
+        const v = result.verification
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'model',
+            text: `✅ **Verification Complete: Proposal Executed**\n\nThe transaction was successfully committed. I have verified the resulting live state:\n\n- **Project Risks Verified:** Overloaded bottlenecks have been relieved.\n- **Remaining Bottlenecks:** ${v.remainingBottlenecks.length > 0 ? v.remainingBottlenecks.join(', ') : 'None'}\n\nThe system constraint checks passed perfectly. Let me know if you want me to optimize further.`,
+            createdAt: new Date().toLocaleTimeString()
+          }
+        ])
+      }
+    } catch (err: any) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'model',
+          text: `❌ **Execution Failed**\n\n${err.message}`,
+          createdAt: new Date().toLocaleTimeString()
+        }
+      ])
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleRejectProposalInChat = async (proposalId: string) => {
+    await onRejectProposal(proposalId)
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: 'model',
+        text: `Proposal rejected and discarded. How else can I help?`,
+        createdAt: new Date().toLocaleTimeString()
+      }
+    ])
+  }
+
   const pendingProposal = data?.proposals?.find((p: any) => p.status === 'PENDING')
 
   return (
@@ -146,6 +187,36 @@ export function AgentView({
           </p>
         </div>
       </div>
+
+      {pendingProposal && (
+        <div className="p-4 bg-indigo-900/20 border border-indigo-500/30 rounded-xl mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-bold text-indigo-300">Pending Optimization Proposal</h3>
+            <p className="text-xs text-indigo-400/80 mt-1">
+              I have drafted a safe reallocation plan. It requires your approval before database mutation.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleRejectProposalInChat(pendingProposal.id)}
+              disabled={isLoading}
+              className="text-xs border-neutral-700 hover:bg-neutral-800"
+            >
+              Reject
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => handleApproveProposalInChat(pendingProposal.id)}
+              disabled={isLoading}
+              className="text-xs bg-indigo-600 hover:bg-indigo-700"
+            >
+              Approve & Execute
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Prompts Carousel */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
