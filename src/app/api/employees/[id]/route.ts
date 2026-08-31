@@ -55,6 +55,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         details: JSON.stringify({ employeeId: id })
       }
     })
+
+    // Trigger Proactive Agent Monitor
+    triggerAgentMonitor()
+
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
+import { triggerAgentMonitor } from '@/lib/monitor'
 
 const prisma = new PrismaClient()
 
@@ -43,6 +44,9 @@ export async function POST(req: NextRequest) {
         details: JSON.stringify({ employeeId: employee.id, name: employee.name, role: employee.role })
       }
     })
+
+    // Trigger Proactive Agent Monitor
+    triggerAgentMonitor()
 
     return NextResponse.json(employee)
   } catch (error: any) {

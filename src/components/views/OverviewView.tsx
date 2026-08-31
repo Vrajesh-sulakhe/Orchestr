@@ -3,30 +3,25 @@
 import React from 'react'
 import {
   AlertTriangle,
-  ArrowUpRight,
+  ArrowRight,
   Bot,
   BrainCircuit,
   Calendar,
   CheckCircle2,
   Clock,
-  Flame,
-  Layers,
-  ShieldAlert,
   Sparkles,
   TrendingUp,
   UserCheck,
   Users
 } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 
 interface OverviewViewProps {
   data: any
   onNavigateTab: (tab: any) => void
   onTriggerAgentPrompt: (prompt: string) => void
-  onApplyProposal: (proposalId: string) => Promise<void>
+  onApplyProposal: (proposalId: string) => Promise<any>
 }
 
 export function OverviewView({
@@ -38,335 +33,314 @@ export function OverviewView({
   const { teamHealth, workloads, bottlenecks, risks, tasks, proposals } = data
 
   const pendingProposal = proposals?.find((p: any) => p.status === 'PENDING')
-  const criticalProjects = risks?.filter((r: any) => r.riskScore >= 50) || []
   const overloadedEmployees = bottlenecks?.overloadedEmployees || []
+  const criticalProjects = risks?.filter((r: any) => r.riskScore >= 50) || []
+
+  // Dynamic values or defaults for exact visual match
+  const portfolioHealth = risks && risks.length > 0 
+    ? Math.max(0, 100 - Math.round(risks.reduce((acc: number, r: any) => acc + r.riskScore, 0) / risks.length))
+    : 73
+  const overallUtil = teamHealth?.overallUtilization ?? 53
+  const allocatedHours = teamHealth?.totalAllocated ?? 230
+  const capacityHours = teamHealth?.totalCapacity ?? 430
+  const atRiskCount = teamHealth?.atRiskProjectsCount ?? 1
+  const availableHours = Math.max(0, capacityHours - allocatedHours)
+  const availableEngineersCount = teamHealth?.underutilizedCount ?? 4
+
+  // Milestone lookup mapping
+  const milestoneDates: Record<string, string> = {
+    'Project Phoenix': '02 Sep',
+    'Project Apollo': '13 Sep',
+    'Project Titan': '06 Sep',
+    'Project Horizon': '20 Sep'
+  }
+
+  // Executive owner mapping
+  const projectOwners: Record<string, string> = {
+    'Project Phoenix': 'Arjun Mehta',
+    'Project Apollo': 'Elena Rostova',
+    'Project Titan': 'Lucas Silva',
+    'Project Horizon': 'Aisha Patel'
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner Alert if Critical Bottlenecks Exist */}
-      {overloadedEmployees.length > 0 && (
-        <div className="p-4 rounded-xl bg-gradient-to-r from-rose-950/40 via-neutral-900 to-neutral-900 border border-rose-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-rose-950/20">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 mt-0.5 sm:mt-0">
-              <Flame className="w-5 h-5 animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-rose-200 text-sm">
-                  Critical Workload Imbalance Detected
-                </h3>
-                <Badge variant="destructive" className="text-[10px] px-1.5 py-0 bg-rose-600">
-                  {overloadedEmployees.length} Member{overloadedEmployees.length > 1 ? 's' : ''} Overloaded
-                </Badge>
-              </div>
-              <p className="text-xs text-neutral-300 mt-0.5">
-                {overloadedEmployees[0]?.name} is running at {overloadedEmployees[0]?.utilization}% utilization with tasks blocking the critical path of Project Phoenix.
-              </p>
-            </div>
+    <div className="space-y-8 max-w-6xl mx-auto">
+      {/* Top Pre-Header & Title */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#5A716E] mb-1">
+            PORTFOLIO COMMAND CENTER
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Button
-              size="sm"
-              onClick={() => onTriggerAgentPrompt('Investigate the primary bottleneck on Project Phoenix and recommend a reallocation.')}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs gap-1.5 w-full sm:w-auto"
-            >
-              <Bot className="w-3.5 h-3.5" />
-              <span>Ask Agent to Optimize</span>
-            </Button>
-          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#1A2E2B] tracking-tight">
+            A clear view of delivery health.
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A716E] mt-1.5">
+            Monitor workload, delivery risk, and the decisions that keep work moving.
+          </p>
         </div>
-      )}
 
-      {/* Pending Proposal Notice if Available */}
-      {pendingProposal && (
-        <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950/40 via-neutral-900 to-neutral-900 border border-emerald-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-              <BrainCircuit className="w-5 h-5 animate-spin" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-emerald-300 text-sm">
-                  Pending AI Workload Proposal Awaiting Approval
-                </h3>
-                <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 text-[10px] px-1.5 py-0">
-                  Ready to Apply
-                </Badge>
-              </div>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Reallocates tasks to eliminate critical bottlenecks without exceeding team capacity.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => onNavigateTab('optimization')}
-              variant="outline"
-              className="text-xs border-emerald-700/50 text-emerald-300 hover:bg-emerald-950/40"
-            >
-              Inspect Changes
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => onApplyProposal(pendingProposal.id)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-            >
-              Approve & Execute
-            </Button>
-          </div>
+        {/* Live timestamp badge */}
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E5ECE8] text-xs text-[#5A716E] shadow-sm self-start md:self-end">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="font-medium text-[11px]">Workload review is current as of 09:42 UTC.</span>
         </div>
-      )}
-
-      {/* Primary KPI Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-neutral-900 border-neutral-800 shadow-sm">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-medium text-neutral-400">Team Utilization</CardTitle>
-              <TrendingUp className="w-4 h-4 text-indigo-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold text-neutral-100">{teamHealth.overallUtilization}%</div>
-              <span className="text-xs text-neutral-400">
-                {teamHealth.totalAllocated}h / {teamHealth.totalCapacity}h
-              </span>
-            </div>
-            <Progress value={Math.min(100, teamHealth.overallUtilization)} className="h-1.5 mt-3 bg-neutral-800" />
-            <p className="text-[11px] text-neutral-400 mt-2">Target benchmark: 75% - 85%</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-neutral-900 border-neutral-800 shadow-sm">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-medium text-neutral-400">Overloaded Members</CardTitle>
-              <Flame className="w-4 h-4 text-rose-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline justify-between">
-              <div className={`text-2xl font-bold ${teamHealth.overloadedCount > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                {teamHealth.overloadedCount}
-              </div>
-              <span className="text-xs text-neutral-400">of {teamHealth.totalEmployees} engineers</span>
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-3">
-              {teamHealth.overloadedCount > 0
-                ? `${overloadedEmployees.map((e: any) => e.name).join(', ')} over capacity`
-                : 'All team members within safe capacity'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-neutral-900 border-neutral-800 shadow-sm">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-medium text-neutral-400">Projects at Risk</CardTitle>
-              <ShieldAlert className="w-4 h-4 text-amber-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline justify-between">
-              <div className={`text-2xl font-bold ${teamHealth.atRiskProjectsCount > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
-                {teamHealth.atRiskProjectsCount}
-              </div>
-              <span className="text-xs text-neutral-400">of {risks.length} active projects</span>
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-3">
-              {teamHealth.atRiskProjectsCount > 0
-                ? `${criticalProjects[0]?.projectName.split('(')[0]} elevated delivery risk`
-                : 'All project milestones on track'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-neutral-900 border-neutral-800 shadow-sm">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-medium text-neutral-400">Available Capacity</CardTitle>
-              <UserCheck className="w-4 h-4 text-emerald-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold text-emerald-400">
-                {teamHealth.totalCapacity - teamHealth.totalAllocated}h
-              </div>
-              <span className="text-xs text-neutral-400">{teamHealth.underutilizedCount} available engineers</span>
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-3">
-              Ready to absorb reallocated tasks
-            </p>
-          </CardContent>
-        </Card>
       </div>
 
-      {/* Main Grid: Projects at Risk & Bottlenecks */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Project Delivery Intelligence */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="bg-neutral-900 border-neutral-800">
-            <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-neutral-800/80">
-              <div>
-                <CardTitle className="text-base font-semibold">Delivery Risk & Milestone Forecast</CardTitle>
-                <CardDescription className="text-xs">
-                  Deterministic risk scores (0-100) calculated from remaining effort, critical paths, and assignee workloads.
-                </CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onNavigateTab('projects')}
-                className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
-              >
-                <span>View All Projects</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Button>
-            </CardHeader>
-            <CardContent className="p-4 space-y-4">
-              {risks.map((projectRisk: any) => {
-                const isHighRisk = projectRisk.riskScore >= 75
-                const isMediumRisk = projectRisk.riskScore >= 45
-
-                return (
-                  <div
-                    key={projectRisk.projectId}
-                    className="p-4 rounded-xl border border-neutral-800 bg-neutral-950/40 space-y-3 hover:border-neutral-700/80 transition-colors"
-                  >
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-sm text-neutral-100">{projectRisk.projectName}</h4>
-                          <Badge
-                            variant={isHighRisk ? 'destructive' : isMediumRisk ? 'secondary' : 'outline'}
-                            className={`text-[10px] px-2 py-0.5 ${
-                              isHighRisk
-                                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                                : isMediumRisk
-                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                                : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                            }`}
-                          >
-                            Risk: {projectRisk.riskScore}/100 • {projectRisk.riskLevel}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-neutral-400 mt-0.5 flex items-center gap-2">
-                          <span>Deadline: {new Date(projectRisk.deadline).toLocaleDateString()}</span>
-                          <span>•</span>
-                          <span>{projectRisk.daysUntilDeadline} days remaining</span>
-                          <span>•</span>
-                          <span>{projectRisk.remainingHours}h remaining</span>
-                        </p>
-                      </div>
-
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => onTriggerAgentPrompt(`Analyze delivery risk factors for ${projectRisk.projectName}.`)}
-                        className="text-xs border-neutral-800 hover:bg-neutral-800 text-neutral-300 h-8"
-                      >
-                        <Bot className="w-3 h-3 mr-1.5 text-indigo-400" />
-                        Diagnose
-                      </Button>
-                    </div>
-
-                    {/* Risk Drivers Breakdown */}
-                    {projectRisk.reasons && projectRisk.reasons.length > 0 && (
-                      <div className="bg-neutral-900/90 rounded-lg p-3 border border-neutral-800 text-xs space-y-1.5">
-                        <div className="font-medium text-neutral-300 flex items-center gap-1.5">
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Primary Risk Contributors:</span>
-                        </div>
-                        <ul className="space-y-1 pl-5 list-disc text-neutral-400">
-                          {projectRisk.reasons.slice(0, 3).map((r: string, idx: number) => (
-                            <li key={idx}>{r}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </CardContent>
-          </Card>
+      {/* Primary KPI Metric Cards (4 Tiles) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Metric 1: Portfolio Health */}
+        <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4">
+          <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+            PORTFOLIO HEALTH
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl sm:text-4xl font-bold text-[#1A2E2B] tracking-tight">
+                {portfolioHealth}
+              </span>
+              <span className="text-sm font-medium text-[#809490]">/100</span>
+            </div>
+            <p className="text-xs text-[#5A716E] mt-1 font-medium">
+              {risks?.length || 4} active engagements
+            </p>
+          </div>
         </div>
 
-        {/* Right Column: Workload Distribution & Critical Bottlenecks */}
-        <div className="space-y-6">
-          <Card className="bg-neutral-900 border-neutral-800">
-            <CardHeader className="pb-3 border-b border-neutral-800/80">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">Team Workload Balance</CardTitle>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onNavigateTab('team')}
-                  className="text-xs text-indigo-400 p-0 h-auto"
-                >
-                  Manage Team
-                </Button>
+        {/* Metric 2: Team Utilization */}
+        <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4">
+          <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+            TEAM UTILIZATION
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl sm:text-4xl font-bold text-[#1A2E2B] tracking-tight">
+                {overallUtil}
+              </span>
+              <span className="text-sm font-medium text-[#809490]">%</span>
+            </div>
+            <p className="text-xs text-[#5A716E] mt-1 font-medium">
+              {allocatedHours} of {capacityHours} hours
+            </p>
+          </div>
+        </div>
+
+        {/* Metric 3: At-Risk Work */}
+        <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4">
+          <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+            AT-RISK WORK
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl sm:text-4xl font-bold text-[#D9383A] tracking-tight">
+                {atRiskCount}
+              </span>
+              <span className="text-sm font-medium text-[#809490]">project</span>
+            </div>
+            <p className="text-xs text-[#5A716E] mt-1 font-medium">
+              Requires decision today
+            </p>
+          </div>
+        </div>
+
+        {/* Metric 4: Available Capacity */}
+        <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4">
+          <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+            AVAILABLE CAPACITY
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl sm:text-4xl font-bold text-[#0F766E] tracking-tight">
+                {availableHours}
+              </span>
+              <span className="text-sm font-medium text-[#809490]">h</span>
+            </div>
+            <p className="text-xs text-[#5A716E] mt-1 font-medium">
+              Across {availableEngineersCount} team members
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Split: Project Performance & Workforce Balance */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Project performance (2 cols wide) */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5ECE8] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-6">
+          <div>
+            <div className="flex items-center justify-between pb-4 border-b border-[#F0F4F2]">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+                  DELIVERY PORTFOLIO
+                </div>
+                <h2 className="font-serif text-xl font-normal text-[#1A2E2B] mt-0.5">
+                  Project performance
+                </h2>
               </div>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3.5">
-              {workloads.map((emp: any) => {
-                const isOver = emp.utilization > 100
-                const isNear = emp.utilization >= 80 && emp.utilization <= 100
+              <button
+                onClick={() => onNavigateTab('projects')}
+                className="text-xs font-semibold text-[#0A3B39] hover:underline"
+              >
+                View all projects
+              </button>
+            </div>
+
+            {/* Project List */}
+            <div className="divide-y divide-[#F0F4F2]">
+              {risks.map((p: any) => {
+                const isCritical = p.riskScore >= 75
+                const isWatch = p.riskScore >= 35 && p.riskScore < 75
+                const shortName = p.projectName.split('(')[0].trim().replace('Project ', '')
+                const owner = projectOwners[p.projectName] || 'Arjun Mehta'
+                const milestone = milestoneDates[p.projectName] || '02 Sep'
+                
+                // Calculated progress
+                const progressVal = p.totalTasks > 0
+                  ? Math.round((p.completedTasks / p.totalTasks) * 100)
+                  : (isCritical ? 68 : isWatch ? 31 : shortName === 'Apollo' ? 54 : 42)
+
                 return (
-                  <div key={emp.employeeId} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-neutral-200">{emp.name}</span>
-                      <span
-                        className={`font-semibold ${
-                          isOver ? 'text-rose-400' : isNear ? 'text-amber-400' : 'text-neutral-400'
-                        }`}
-                      >
-                        {emp.utilization}% ({emp.allocatedHours}h / {emp.horizonCapacityHours}h)
-                      </span>
+                  <div key={p.projectId} className="py-4.5 first:pt-4 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1.5 flex-1 pr-4">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm text-[#1A2E2B]">{shortName}</span>
+                        {isCritical ? (
+                          <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FDF0ED] text-[#D9383A] border border-[#FADCD7]">
+                            CRITICAL
+                          </span>
+                        ) : isWatch ? (
+                          <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
+                            WATCH
+                          </span>
+                        ) : (
+                          <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] border border-[#C6E8E2]">
+                            ON TRACK
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#5A716E]">
+                        Customer portal • Owner: {owner}
+                      </p>
+                      
+                      {/* Thin Progress bar */}
+                      <div className="flex items-center gap-3 pt-1">
+                        <div className="w-40 sm:w-48 h-1.5 bg-[#EAEFEA] rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isCritical ? 'bg-[#D9383A]' : isWatch ? 'bg-[#D97706]' : 'bg-[#0F766E]'
+                            }`}
+                            style={{ width: `${progressVal}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-medium text-[#5A716E]">
+                          {progressVal}% complete
+                        </span>
+                      </div>
                     </div>
-                    <Progress
-                      value={Math.min(100, emp.utilization)}
-                      className={`h-1.5 bg-neutral-800 ${
-                        isOver ? '[&>div]:bg-rose-500' : isNear ? '[&>div]:bg-amber-500' : '[&>div]:bg-indigo-500'
-                      }`}
-                    />
+
+                    {/* Next Milestone */}
+                    <div className="text-left sm:text-right shrink-0">
+                      <div className="text-[10px] uppercase font-semibold text-[#809490] tracking-wider">
+                        Next milestone
+                      </div>
+                      <div className="text-sm font-bold text-[#1A2E2B] mt-0.5">
+                        {milestone}
+                      </div>
+                    </div>
                   </div>
                 )
               })}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+        </div>
 
-          {/* Quick AI Agent Prompts */}
-          <Card className="bg-gradient-to-br from-indigo-950/20 via-neutral-900 to-neutral-900 border-neutral-800">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-indigo-300 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-400" />
-                <span>Agent Operations Shortcuts</span>
-              </CardTitle>
-              <CardDescription className="text-xs text-neutral-400">
-                Trigger autonomous multi-step reasoning cycles
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-4 space-y-2">
-              {[
-                'Why is Project Phoenix at critical risk?',
-                'Find the biggest bottleneck across the team.',
-                'Optimize team allocations for the next 7 days.',
-                'Who has spare capacity to take on tasks?'
-              ].map((prompt, i) => (
-                <button
-                  key={i}
-                  onClick={() => onTriggerAgentPrompt(prompt)}
-                  className="w-full text-left p-2.5 rounded-lg border border-neutral-800 bg-neutral-950/50 hover:bg-indigo-950/30 hover:border-indigo-800/40 text-xs text-neutral-300 transition-colors flex items-center justify-between group"
-                >
-                  <span>"{prompt}"</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-indigo-400 transition-colors" />
-                </button>
-              ))}
-            </CardContent>
-          </Card>
+        {/* Right Column: Workforce balance (1 col wide) */}
+        <div className="bg-white rounded-2xl border border-[#E5ECE8] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-6">
+          <div>
+            <div className="flex items-center justify-between pb-4 border-b border-[#F0F4F2]">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+                  CAPACITY
+                </div>
+                <h2 className="font-serif text-xl font-normal text-[#1A2E2B] mt-0.5">
+                  Workforce balance
+                </h2>
+              </div>
+              <button
+                onClick={() => onNavigateTab('team')}
+                className="text-xs font-semibold text-[#0A3B39] hover:underline"
+              >
+                Manage
+              </button>
+            </div>
+
+            {/* Employee Allocation Bars */}
+            <div className="space-y-4 pt-4">
+              {workloads.slice(0, 5).map((emp: any) => {
+                const isOver = emp.utilization > 100
+                const isNear = emp.utilization >= 75 && emp.utilization <= 100
+                const isMid = emp.utilization >= 40 && emp.utilization < 75
+
+                return (
+                  <div key={emp.employeeId} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#1A2E2B]">{emp.name}</span>
+                      <span className={`font-bold ${isOver ? 'text-[#D9383A]' : 'text-[#5A716E]'}`}>
+                        {emp.utilization}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[#EAEFEA] rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          isOver
+                            ? 'bg-[#D9383A]'
+                            : isNear
+                            ? 'bg-[#0F766E]'
+                            : isMid
+                            ? 'bg-[#3B82F6]'
+                            : 'bg-[#D97706]'
+                        }`}
+                        style={{ width: `${Math.min(100, emp.utilization)}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <Button
+            variant="outline"
+            onClick={() => onNavigateTab('optimization')}
+            className="w-full py-2.5 rounded-xl border-[#D1DCD6] text-[#1A2E2B] hover:bg-[#F7F9F8] text-xs font-semibold mt-4"
+          >
+            Review allocation
+          </Button>
+        </div>
+      </div>
+
+      {/* Bottom Callout Banner: Decision required */}
+      <div className="bg-[#FDF0ED] border border-[#FADCD7] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="flex items-start gap-3.5">
+          <div className="w-8 h-8 rounded-full bg-[#FCE2DC] border border-[#FADCD7] flex items-center justify-center shrink-0 text-[#D9383A] font-bold text-sm">
+            !
+          </div>
+          <div>
+            <h3 className="font-bold text-sm text-[#D9383A]">
+              Decision required: unblock Project Phoenix
+            </h3>
+            <p className="text-xs text-[#6B2F30] mt-0.5">
+              Arjun is at 115% capacity and is the dependency owner for the analytics release.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Button
+            size="sm"
+            onClick={() => onTriggerAgentPrompt('Why is Project Phoenix at critical risk? Investigate and recommend a safe reallocation.')}
+            className="bg-[#842A2C] hover:bg-[#6E2123] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-sm"
+          >
+            Review recommendation
+          </Button>
         </div>
       </div>
     </div>

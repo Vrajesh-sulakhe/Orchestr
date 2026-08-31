@@ -2,22 +2,18 @@
 
 import React, { useState } from 'react'
 import {
-  ArrowRight,
   Calendar,
   CheckCircle2,
   Clock,
-  Filter,
+  Edit2,
   Layers,
   Link2,
   Plus,
   Search,
   Trash2,
   User,
-  AlertCircle,
-  Edit2
+  Users
 } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -40,8 +36,11 @@ export function TasksView({
 }: TasksViewProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
-  const [projectFilter, setProjectFilter] = useState('ALL')
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(projects[0]?.id || '')
 
+  const activeProject = projects.find((p) => p.id === selectedProjectId) || projects[0]
+
+  // Filter tasks
   const filteredTasks = tasks.filter((task) => {
     const matchesSearch =
       task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -49,7 +48,7 @@ export function TasksView({
       task.project?.name?.toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesStatus = statusFilter === 'ALL' || task.status === statusFilter
-    const matchesProject = projectFilter === 'ALL' || task.projectId === projectFilter
+    const matchesProject = !selectedProjectId || task.projectId === selectedProjectId
 
     return matchesSearch && matchesStatus && matchesProject
   })
@@ -93,269 +92,352 @@ export function TasksView({
     onRefresh()
   }
 
+  // Project meta dictionary
+  const projectMeta: Record<string, { initials: string; status: string; statusBg: string; statusText: string; desc: string; barColor: string }> = {
+    'Project Phoenix': {
+      initials: 'PH',
+      status: 'CRITICAL',
+      statusBg: 'bg-[#FDF0ED] border-[#FADCD7]',
+      statusText: 'text-[#D9383A]',
+      desc: 'Customer portal',
+      barColor: 'bg-[#D9383A]'
+    },
+    'Project Apollo': {
+      initials: 'AP',
+      status: 'ON TRACK',
+      statusBg: 'bg-[#E6F4F1] border-[#C6E8E2]',
+      statusText: 'text-[#0F766E]',
+      desc: 'Design system & mobile',
+      barColor: 'bg-[#0F766E]'
+    },
+    'Project Titan': {
+      initials: 'TI',
+      status: 'ON TRACK',
+      statusBg: 'bg-[#E6F4F1] border-[#C6E8E2]',
+      statusText: 'text-[#0F766E]',
+      desc: 'Core API gateway',
+      barColor: 'bg-[#0F766E]'
+    },
+    'Project Horizon': {
+      initials: 'HO',
+      status: 'WATCH',
+      statusBg: 'bg-[#FEF3C7] border-[#FDE68A]',
+      statusText: 'text-[#B45309]',
+      desc: 'Data pipeline v3',
+      barColor: 'bg-[#D97706]'
+    }
+  }
+
+  // Get assignees for the currently selected project
+  const projectTasks = tasks.filter((t) => t.projectId === activeProject?.id)
+  const projectAssigneesMap = new Map<string, { employee: any; tasks: any[] }>()
+  projectTasks.forEach((t) => {
+    if (t.assignee) {
+      if (!projectAssigneesMap.has(t.assignee.id)) {
+        projectAssigneesMap.set(t.assignee.id, { employee: t.assignee, tasks: [] })
+      }
+      projectAssigneesMap.get(t.assignee.id)!.tasks.push(t)
+    }
+  })
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-neutral-100 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
-            <span>Task Management & Dependency Matrix</span>
-          </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Create, reassign, adjust deadlines, and wire blocking dependencies across {tasks.length} tasks.
+          <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#5A716E] mb-1">
+            TASK MANAGEMENT
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#1A2E2B] tracking-tight">
+            A more dependable work queue.
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A716E] mt-1.5">
+            A grounded, current view for operational decision-making.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+
+        <div className="flex items-center gap-2.5 self-start sm:self-end">
           <Button
             onClick={onOpenDependencyModal}
-            size="sm"
             variant="outline"
-            className="text-xs border-neutral-800 text-neutral-300 hover:bg-neutral-900 gap-1.5"
+            className="text-xs border-[#D1DCD6] text-[#1A2E2B] hover:bg-white px-3.5 py-2.5 rounded-xl gap-1.5"
           >
             <Link2 className="w-3.5 h-3.5" />
             <span>Link Dependency</span>
           </Button>
           <Button
             onClick={() => onOpenTaskModal()}
-            size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs gap-1.5"
+            className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2.5 rounded-xl gap-2 shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>Create Task</span>
+            <span>Create task</span>
           </Button>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3">
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
-          <Input
-            placeholder="Search tasks, assignees, or projects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-neutral-900 border-neutral-800 text-xs text-neutral-200"
-          />
+      {/* SELECT A PROJECT Row of Cards */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+            SELECT A PROJECT
+          </span>
+          <span className="text-[11px] text-[#809490]">
+            Open a project to see assigned work
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          {/* Status Filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filter by task status"
-            className="bg-neutral-900 border border-neutral-800 rounded-md text-xs text-neutral-300 px-2.5 py-2 focus:outline-none focus:border-indigo-500"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="TODO">TODO</option>
-            <option value="IN_PROGRESS">IN PROGRESS</option>
-            <option value="BLOCKED">BLOCKED</option>
-            <option value="DONE">DONE</option>
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {projects.map((proj) => {
+            const isSelected = proj.id === selectedProjectId
+            const meta = projectMeta[proj.name] || {
+              initials: proj.name.slice(0, 2).toUpperCase(),
+              status: 'ON TRACK',
+              statusBg: 'bg-[#E6F4F1] border-[#C6E8E2]',
+              statusText: 'text-[#0F766E]',
+              desc: 'Initiative',
+              barColor: 'bg-[#0F766E]'
+            }
 
-          {/* Project Filter */}
-          <select
-            value={projectFilter}
-            onChange={(e) => setProjectFilter(e.target.value)}
-            aria-label="Filter by project"
-            className="bg-neutral-900 border border-neutral-800 rounded-md text-xs text-neutral-300 px-2.5 py-2 focus:outline-none focus:border-indigo-500"
-          >
-            <option value="ALL">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            return (
+              <div
+                key={proj.id}
+                onClick={() => setSelectedProjectId(proj.id)}
+                className={`bg-white rounded-2xl border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] cursor-pointer transition-all flex flex-col justify-between space-y-4 ${
+                  isSelected
+                    ? 'border-[#0A3B39] ring-2 ring-[#0A3B39]/20 shadow-md'
+                    : 'border-[#E5ECE8] hover:border-[#CBDCD5]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#1A2E2B] px-1.5 py-0.5 rounded bg-[#EEF2F0]">
+                      {meta.initials}
+                    </span>
+                    <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${meta.statusBg} ${meta.statusText}`}>
+                      {meta.status}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-sm text-[#1A2E2B] mt-2 truncate">
+                    {proj.name}
+                  </h3>
+                  <p className="text-xs text-[#5A716E] truncate">
+                    {meta.desc}
+                  </p>
+                </div>
+
+                <div className="w-full h-1 bg-[#EAEFEA] rounded-full overflow-hidden">
+                  <div className={`h-full rounded-full ${meta.barColor} w-2/3`} />
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
 
-      {/* Task Table */}
-      <Card className="bg-neutral-900 border-neutral-800 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-950/70 border-b border-neutral-800 text-neutral-400">
-              <tr>
-                <th className="p-3.5 font-semibold">Task Title</th>
-                <th className="p-3.5 font-semibold">Project</th>
-                <th className="p-3.5 font-semibold">Assignee</th>
-                <th className="p-3.5 font-semibold">Required Skills</th>
-                <th className="p-3.5 font-semibold">Effort (Rem / Est)</th>
-                <th className="p-3.5 font-semibold">Deadline (Quick Adjust)</th>
-                <th className="p-3.5 font-semibold">Status</th>
-                <th className="p-3.5 font-semibold">Dependencies</th>
-                <th className="p-3.5 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-800/60 text-neutral-300">
-              {filteredTasks.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="p-8 text-center text-neutral-500 italic">
-                    No tasks match the selected filters.
-                  </td>
-                </tr>
-              ) : (
-                filteredTasks.map((task) => {
-                  const isBlocked = task.status === 'BLOCKED'
-                  const isDone = task.status === 'DONE'
+      {/* Main Content Split: Left (Task Table) & Right (Project Team Assignments) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Task Queue (2/3 width) */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5ECE8] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-5">
+          {/* Search and Filter bar */}
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            <div className="relative flex-1 w-full">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#809490]" />
+              <Input
+                placeholder="Search tasks, projects, or assignees"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl h-10"
+              />
+            </div>
 
-                  return (
-                    <tr key={task.id} className="hover:bg-neutral-800/40 transition-colors">
-                      {/* Title & Priority */}
-                      <td className="p-3.5">
-                        <div className="font-medium text-neutral-100">{task.title}</div>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <Badge
-                            variant="outline"
-                            className={`text-[9px] px-1 py-0 font-bold ${
-                              task.priority === 'CRITICAL'
-                                ? 'border-rose-500/40 text-rose-400 bg-rose-500/10'
-                                : task.priority === 'HIGH'
-                                ? 'border-amber-500/40 text-amber-400 bg-amber-500/10'
-                                : 'border-neutral-700 text-neutral-400'
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl text-xs text-[#1A2E2B] px-3 py-2.5 focus:outline-none focus:border-[#0A3B39] w-full sm:w-auto font-medium"
+            >
+              <option value="ALL">All status</option>
+              <option value="TODO">TODO</option>
+              <option value="IN_PROGRESS">IN PROGRESS</option>
+              <option value="BLOCKED">BLOCKED</option>
+              <option value="DONE">DONE</option>
+            </select>
+          </div>
+
+          {/* Section subtitle */}
+          <div className="flex items-center gap-2 pb-2 border-b border-[#F0F4F2] text-xs font-semibold text-[#1A2E2B]">
+            <span>{activeProject?.name?.replace('Project ', '')} tasks</span>
+            <span className="text-[#809490] font-normal">
+              {filteredTasks.length} assigned items
+            </span>
+          </div>
+
+          {/* Task Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="text-[10px] uppercase font-bold text-[#809490] tracking-wider border-b border-[#F0F4F2]">
+                  <th className="pb-3 pr-4 font-semibold">TASK</th>
+                  <th className="pb-3 px-3 font-semibold">PROJECT</th>
+                  <th className="pb-3 px-3 font-semibold">ASSIGNEE</th>
+                  <th className="pb-3 px-3 font-semibold">DUE DATE</th>
+                  <th className="pb-3 px-3 font-semibold">STATUS</th>
+                  <th className="pb-3 pl-3 text-right font-semibold">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0F4F2] text-[#1A2E2B]">
+                {filteredTasks.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-[#809490] italic">
+                      No tasks found.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredTasks.map((task) => {
+                    const isDone = task.status === 'DONE'
+                    const isBlocked = task.status === 'BLOCKED'
+                    const isInProgress = task.status === 'IN_PROGRESS'
+                    const shortProjName = task.project?.name?.replace('Project ', '') || 'Project'
+
+                    return (
+                      <tr key={task.id} className="hover:bg-[#F9FBFA] transition-colors group">
+                        {/* Task Title */}
+                        <td className="py-3.5 pr-4">
+                          <div className="font-semibold text-[#1A2E2B]">{task.title}</div>
+                          <div className="text-[11px] text-[#809490] mt-0.5">
+                            {task.remainingHours}h remaining
+                          </div>
+                        </td>
+
+                        {/* Project */}
+                        <td className="py-3.5 px-3 text-[#5A716E] font-medium">
+                          {shortProjName}
+                        </td>
+
+                        {/* Assignee */}
+                        <td className="py-3.5 px-3">
+                          <span className="font-medium text-[#1A2E2B]">
+                            {task.assignee?.name || 'Unassigned'}
+                          </span>
+                        </td>
+
+                        {/* Due Date */}
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleShiftDeadline(task.id, task.deadline, -2)}
+                              className="text-[10px] text-[#D9383A] hover:bg-[#FDF0ED] px-1 py-0.5 rounded border border-[#FADCD7]"
+                              title="Shift -2 days"
+                            >
+                              -2d
+                            </button>
+                            <span className="font-medium text-[#1A2E2B] px-1">
+                              {new Date(task.deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                            </span>
+                            <button
+                              onClick={() => handleShiftDeadline(task.id, task.deadline, 3)}
+                              className="text-[10px] text-[#0F766E] hover:bg-[#E6F4F1] px-1 py-0.5 rounded border border-[#C6E8E2]"
+                              title="Shift +3 days"
+                            >
+                              +3d
+                            </button>
+                          </div>
+                        </td>
+
+                        {/* Status Badge */}
+                        <td className="py-3.5 px-3">
+                          <span
+                            className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${
+                              isDone
+                                ? 'bg-[#E6F4F1] text-[#0F766E] border-[#C6E8E2]'
+                                : isBlocked
+                                ? 'bg-[#FDF0ED] text-[#D9383A] border-[#FADCD7]'
+                                : isInProgress
+                                ? 'bg-[#EBF3FC] text-[#2563EB] border-[#D0E2FB]'
+                                : 'bg-[#F0F4F2] text-[#5A716E] border-[#E2E8F0]'
                             }`}
                           >
-                            {task.priority}
-                          </Badge>
-                        </div>
-                      </td>
-
-                      {/* Project */}
-                      <td className="p-3.5 text-neutral-400 max-w-[140px] truncate" title={task.project?.name}>
-                        {task.project?.name}
-                      </td>
-
-                      {/* Assignee Selector */}
-                      <td className="p-3.5">
-                        <select
-                          value={task.assigneeId || 'UNASSIGNED'}
-                          onChange={(e) => handleReassign(task.id, e.target.value)}
-                          aria-label={`Reassign ${task.title}`}
-                          className="bg-neutral-950 border border-neutral-800 rounded text-xs text-neutral-200 px-2 py-1 focus:outline-none focus:border-indigo-500"
-                        >
-                          <option value="UNASSIGNED">Unassigned</option>
-                          {workloads.map((w) => (
-                            <option key={w.employeeId} value={w.employeeId}>
-                              {w.name} ({w.utilization}%)
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      {/* Required Skills */}
-                      <td className="p-3.5">
-                        <div className="flex flex-wrap gap-1 max-w-[160px]">
-                          {task.requiredSkills?.map((ts: any) => (
-                            <span
-                              key={ts.skillId}
-                              className="text-[9px] px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300 border border-neutral-700"
-                            >
-                              {ts.skill.name}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-
-                      {/* Effort */}
-                      <td className="p-3.5 font-medium">
-                        <span className="text-amber-400">{task.remainingHours}h</span>
-                        <span className="text-neutral-500"> / {task.estimatedHours}h</span>
-                      </td>
-
-                      {/* Deadline Quick Adjust */}
-                      <td className="p-3.5">
-                        <div className="flex items-center gap-1">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleShiftDeadline(task.id, task.deadline, -2)}
-                            className="h-6 px-1.5 text-[10px] border-neutral-800 hover:bg-rose-950/40 text-rose-400"
-                            title="Bring deadline 2 days closer (-2d) to test risk pressure"
-                          >
-                            -2d
-                          </Button>
-                          <span className="text-xs text-neutral-200 px-1 font-mono">
-                            {new Date(task.deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                            {task.status.replace('_', ' ')}
                           </span>
+                        </td>
+
+                        {/* Actions */}
+                        <td className="py-3.5 pl-3 text-right space-x-1">
                           <Button
                             size="sm"
-                            variant="outline"
-                            onClick={() => handleShiftDeadline(task.id, task.deadline, 3)}
-                            className="h-6 px-1.5 text-[10px] border-neutral-800 hover:bg-emerald-950/40 text-emerald-400"
-                            title="Extend deadline by 3 days (+3d)"
+                            variant="ghost"
+                            onClick={() => onOpenTaskModal(task)}
+                            className="h-7 w-7 p-0 text-[#809490] hover:text-[#1A2E2B]"
                           >
-                            +3d
+                            <Edit2 className="w-3.5 h-3.5" />
                           </Button>
-                        </div>
-                      </td>
-
-                      {/* Status Selector */}
-                      <td className="p-3.5">
-                        <select
-                          value={task.status}
-                          onChange={(e) => handleStatusChange(task.id, e.target.value)}
-                          aria-label={`Change status for ${task.title}`}
-                          className={`rounded text-xs px-2 py-1 font-semibold focus:outline-none ${
-                            isDone
-                              ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800'
-                              : isBlocked
-                              ? 'bg-rose-950/60 text-rose-300 border border-rose-800'
-                              : task.status === 'IN_PROGRESS'
-                              ? 'bg-indigo-950/60 text-indigo-300 border border-indigo-800'
-                              : 'bg-neutral-950 text-neutral-300 border border-neutral-800'
-                          }`}
-                        >
-                          <option value="TODO">TODO</option>
-                          <option value="IN_PROGRESS">IN PROGRESS</option>
-                          <option value="BLOCKED">BLOCKED</option>
-                          <option value="DONE">DONE</option>
-                        </select>
-                      </td>
-
-                      {/* Dependencies */}
-                      <td className="p-3.5 text-[11px] text-neutral-400">
-                        {task.dependedBy?.length > 0 && (
-                          <div className="text-amber-400">Blocks {task.dependedBy.length} task(s)</div>
-                        )}
-                        {task.dependsOn?.length > 0 && (
-                          <div className="text-neutral-500">Depends on {task.dependsOn.length} task(s)</div>
-                        )}
-                        {(!task.dependedBy || task.dependedBy.length === 0) &&
-                          (!task.dependsOn || task.dependsOn.length === 0) && (
-                            <span className="text-neutral-600">None</span>
-                          )}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="p-3.5 text-right space-x-1">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => onOpenTaskModal(task)}
-                          className="h-7 w-7 p-0 text-neutral-400 hover:text-neutral-100"
-                          title="Edit Task"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleDeleteTask(task.id)}
-                          className="h-7 w-7 p-0 text-neutral-400 hover:text-rose-400"
-                          title="Delete Task"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleDeleteTask(task.id)}
+                            className="h-7 w-7 p-0 text-[#809490] hover:text-[#D9383A]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </Card>
+
+        {/* Right Column: Project Team Assignments (1/3 width) */}
+        <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-6">
+          <div>
+            <div className="pb-3 border-b border-[#F0F4F2]">
+              <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+                PROJECT TEAM
+              </div>
+              <h2 className="font-serif text-lg font-normal text-[#1A2E2B] mt-0.5">
+                {activeProject?.name?.replace('Project ', '')} assignments
+              </h2>
+            </div>
+
+            {/* Team Members Working on this Project */}
+            <div className="space-y-4 pt-4">
+              {Array.from(projectAssigneesMap.values()).map(({ employee, tasks: empTasks }) => {
+                const initials = employee.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)
+                const totalRemHours = empTasks.reduce((acc, t) => acc + t.remainingHours, 0)
+                const primaryTask = empTasks[0]?.title || 'Multiple tasks'
+
+                return (
+                  <div key={employee.id} className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#EEF2F0] border border-[#DCE4E1] flex items-center justify-center font-bold text-xs text-[#1A2E2B] shrink-0 mt-0.5">
+                      {initials}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-xs text-[#1A2E2B]">
+                        {employee.name}
+                      </div>
+                      <p className="text-[11px] text-[#5A716E] truncate">
+                        {primaryTask}
+                      </p>
+                      <div className="text-[10px] font-medium text-[#809490] mt-0.5">
+                        {totalRemHours}h remaining
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <Button
+            variant="outline"
+            onClick={() => onOpenTaskModal()}
+            className="w-full py-2.5 rounded-xl border-[#D1DCD6] text-[#1A2E2B] hover:bg-[#F7F9F8] text-xs font-semibold"
+          >
+            Manage project team
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

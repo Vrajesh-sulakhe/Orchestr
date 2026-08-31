@@ -32,7 +32,6 @@ export function EmployeeModal({
       setName(employee.name || '')
       setRole(employee.role || '')
       setWeeklyCapacityHours(employee.weeklyCapacityHours || 40)
-      // find skill IDs from employee.skills
       if (employee.skills && Array.isArray(employee.skills)) {
         if (typeof employee.skills[0] === 'string') {
           const matchedIds = skills.filter((s) => employee.skills.includes(s.name)).map((s) => s.id)
@@ -105,56 +104,58 @@ export function EmployeeModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/80 backdrop-blur-sm">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between p-4 border-b border-neutral-800 bg-neutral-950/50">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-indigo-400" />
-            <h3 className="font-bold text-neutral-100 text-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+      <div className="bg-white border border-[#E5ECE8] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 text-[#1A2E2B]">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#F0F4F2] bg-[#F7F9F8]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#E6F4F1] border border-[#C6E8E2] flex items-center justify-center text-[#0F766E]">
+              <Users className="w-4 h-4" />
+            </div>
+            <h3 className="font-serif text-lg font-normal text-[#1A2E2B]">
               {employee ? 'Edit Team Member' : 'Add Team Member'}
             </h3>
           </div>
-          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-300">
+          <button onClick={onClose} className="text-[#809490] hover:text-[#1A2E2B] p-1 rounded-lg">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
-          {error && <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-900/60 text-rose-300">{error}</div>}
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-xs">
+          {error && <div className="p-3 rounded-xl bg-[#FDF0ED] border border-[#FADCD7] text-[#D9383A]">{error}</div>}
 
           <div>
-            <label className="block text-neutral-300 font-semibold mb-1">Full Name *</label>
+            <label className="block text-[#1A2E2B] font-semibold mb-1">Full Name *</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Maya Lin"
-              className="bg-neutral-950 border-neutral-800 text-xs"
+              className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl h-10"
             />
           </div>
 
           <div>
-            <label className="block text-neutral-300 font-semibold mb-1">Role / Specialization *</label>
+            <label className="block text-[#1A2E2B] font-semibold mb-1">Role / Specialization *</label>
             <Input
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Senior Frontend Engineer"
-              className="bg-neutral-950 border-neutral-800 text-xs"
+              className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl h-10"
             />
           </div>
 
           <div>
-            <label className="block text-neutral-300 font-semibold mb-1">Weekly Capacity (Hours)</label>
+            <label className="block text-[#1A2E2B] font-semibold mb-1">Weekly Capacity (Hours)</label>
             <Input
               type="number"
               value={weeklyCapacityHours}
               onChange={(e) => setWeeklyCapacityHours(Number(e.target.value))}
-              className="bg-neutral-950 border-neutral-800 text-xs"
+              className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block text-neutral-300 font-semibold mb-1.5">Skills & Qualifications</label>
-            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-neutral-950 rounded-lg border border-neutral-800">
+            <label className="block text-[#1A2E2B] font-semibold mb-1.5">Skills & Qualifications</label>
+            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2.5 bg-[#F7F9F8] rounded-xl border border-[#E5ECE8]">
               {skills.map((s) => {
                 const isSelected = selectedSkillIds.includes(s.id)
                 return (
@@ -162,10 +163,10 @@ export function EmployeeModal({
                     type="button"
                     key={s.id}
                     onClick={() => toggleSkill(s.id)}
-                    className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
                       isSelected
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
+                        ? 'bg-[#0A3B39] text-white'
+                        : 'bg-white text-[#5A716E] border border-[#E5ECE8] hover:bg-[#EEF2F0]'
                     }`}
                   >
                     {s.name}
@@ -175,19 +176,19 @@ export function EmployeeModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-neutral-800">
+          <div className="flex items-center justify-between pt-3 border-t border-[#F0F4F2]">
             {employee ? (
-              <Button type="button" variant="ghost" size="sm" onClick={handleDelete} className="text-rose-400 hover:text-rose-300 p-0 text-xs">
+              <Button type="button" variant="ghost" size="sm" onClick={handleDelete} className="text-[#D9383A] hover:bg-[#FDF0ED] p-0 text-xs px-2">
                 <Trash2 className="w-3.5 h-3.5 mr-1" />
                 Remove
               </Button>
             ) : <div />}
 
             <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={onClose} className="border-neutral-800 text-neutral-400">
+              <Button type="button" variant="outline" size="sm" onClick={onClose} className="border-[#D1DCD6] text-[#5A716E] rounded-xl">
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading} size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+              <Button type="submit" disabled={isLoading} size="sm" className="bg-[#0A3B39] hover:bg-[#072B29] text-white font-semibold rounded-xl px-4">
                 {isLoading ? 'Saving...' : employee ? 'Update Member' : 'Add Member'}
               </Button>
             </div>

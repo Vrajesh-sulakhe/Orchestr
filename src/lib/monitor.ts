@@ -24,7 +24,7 @@ export async function triggerAgentMonitor() {
     const recentAlert = await prisma.auditLog.findFirst({
       where: {
         action: 'AGENT_RISK_DETECTED',
-        createdAt: {
+        timestamp: {
           gte: new Date(Date.now() - COOLDOWN_MINUTES * 60000)
         }
       }

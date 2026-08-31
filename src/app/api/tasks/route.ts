@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient, Priority, TaskStatus } from '@prisma/client'
+import { triggerAgentMonitor } from '@/lib/monitor'
 
 const prisma = new PrismaClient()
 
@@ -12,7 +13,7 @@ export async function GET() {
       dependsOn: { include: { sourceTask: true } },
       dependedBy: { include: { dependentTask: true } }
     },
-    orderBy: { createdAt: 'desc' }
+    orderBy: { id: 'desc' }
   })
   return NextResponse.json(tasks)
 }
@@ -68,6 +69,9 @@ export async function POST(req: NextRequest) {
         details: JSON.stringify({ taskId: task.id, title: task.title, projectId: task.projectId })
       }
     })
+
+    // Trigger Proactive Agent Monitor
+    triggerAgentMonitor()
 
     return NextResponse.json(task)
   } catch (error: any) {

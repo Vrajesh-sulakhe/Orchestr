@@ -205,9 +205,9 @@ export async function runAgentCycle(userPrompt: string, history: any[] = []) {
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
       contents,
-      tools: [{ functionDeclarations: agentToolDeclarations }],
       config: {
-        systemInstruction: SYSTEM_INSTRUCTION
+        systemInstruction: SYSTEM_INSTRUCTION,
+        tools: [{ functionDeclarations: agentToolDeclarations as any }]
       }
     })
 
@@ -233,16 +233,16 @@ export async function runAgentCycle(userPrompt: string, history: any[] = []) {
     for (const call of functionCalls) {
       modelMessage.parts.push({
         functionCall: {
-          name: call.name,
+          name: call.name || '',
           args: call.args
         }
       })
 
       let toolResult: any
       try {
-        toolResult = await executeAgentTool(call.name, call.args)
+        toolResult = await executeAgentTool(call.name || '', call.args)
         toolLogs.push({
-          name: call.name,
+          name: call.name || '',
           args: call.args,
           result: toolResult,
           timestamp: new Date().toLocaleTimeString()
@@ -250,7 +250,7 @@ export async function runAgentCycle(userPrompt: string, history: any[] = []) {
       } catch (err: any) {
         toolResult = { error: err.message }
         toolLogs.push({
-          name: call.name,
+          name: call.name || '',
           args: call.args,
           result: { error: err.message },
           timestamp: new Date().toLocaleTimeString()
@@ -263,7 +263,7 @@ export async function runAgentCycle(userPrompt: string, history: any[] = []) {
         parts: [
           {
             functionResponse: {
-              name: call.name,
+              name: call.name || '',
               response: { result: toolResult }
             }
           }

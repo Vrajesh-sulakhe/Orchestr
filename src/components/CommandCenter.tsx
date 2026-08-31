@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Navbar, NavTab } from './Navbar'
+import { RefreshCw, Download, Sparkles, FileText } from 'lucide-react'
+import { Sidebar, NavTab } from './Sidebar'
 import { OverviewView } from './views/OverviewView'
 import { TeamView } from './views/TeamView'
 import { ProjectsView } from './views/ProjectsView'
@@ -15,6 +16,7 @@ import { TaskModal } from './modals/TaskModal'
 import { EmployeeModal } from './modals/EmployeeModal'
 import { ProjectModal } from './modals/ProjectModal'
 import { DependencyModal } from './modals/DependencyModal'
+import { Button } from './ui/button'
 
 export function CommandCenter() {
   const [activeTab, setActiveTab] = useState<NavTab>('overview')
@@ -88,104 +90,172 @@ export function CommandCenter() {
     setActiveTab('agent')
   }
 
+  // Export report dummy trigger / preview
+  const handleExportReport = () => {
+    if (!data) return
+    const reportStr = JSON.stringify(data, null, 2)
+    const blob = new Blob([reportStr], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `orchestr-report-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+  }
+
+  // Tab Title Header Mapping
+  const tabTitles: Record<NavTab, string> = {
+    overview: 'Overview',
+    team: 'Workforce',
+    projects: 'Projects',
+    tasks: 'Tasks',
+    agent: 'AI Agent',
+    reports: 'Reports'
+  }
+
   if (isLoading || !data) {
     return (
-      <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center p-6 space-y-4">
-        <div className="h-10 w-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center animate-spin">
-          <div className="h-4 w-4 rounded-full bg-indigo-500" />
+      <div className="min-h-screen bg-[#F7F9F8] flex flex-col items-center justify-center p-6 space-y-4">
+        <div className="h-10 w-10 rounded-xl bg-[#E6F4F1] border border-[#C6E8E2] flex items-center justify-center animate-spin">
+          <div className="h-4 w-4 rounded-full bg-[#0F766E]" />
         </div>
         <div className="text-center space-y-1">
-          <p className="text-sm font-semibold text-neutral-200">Orchestr Intelligence Engine Initializing...</p>
-          <p className="text-xs text-neutral-500">Loading live workloads, critical paths, and project risk graphs.</p>
+          <p className="text-sm font-semibold text-[#1A2E2B]">Orchestr Intelligence Engine Initializing...</p>
+          <p className="text-xs text-[#5A716E]">Loading live workloads, critical paths, and project risk graphs.</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-50 flex flex-col">
-      {/* Global Navigation Bar */}
-      <Navbar
+    <div className="min-h-screen bg-[#F7F9F8] text-[#1A2E2B] flex flex-row">
+      {/* Left Dark Sidebar */}
+      <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        taskCount={data?.tasks?.filter((t: any) => t.status !== 'DONE').length || 8}
         teamHealth={data.teamHealth}
-        onReseed={handleReseed}
-        isReseeding={isReseeding}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {activeTab === 'overview' && (
-          <OverviewView
-            data={data}
-            onNavigateTab={setActiveTab}
-            onTriggerAgentPrompt={handleTriggerAgentPrompt}
-            onApplyProposal={handleApplyProposal}
-          />
-        )}
+      {/* Main Content Area with Top Header */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto min-h-screen">
+        {/* Top Header Bar */}
+        <header className="px-6 sm:px-10 pt-6 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5ECE8] bg-white sticky top-0 z-20 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div>
+            <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#809490]">
+              NORTHSTAR GROUP • DELIVERY OPERATIONS
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A2E2B] tracking-tight">
+              {tabTitles[activeTab]}
+            </h1>
+          </div>
 
-        {activeTab === 'team' && (
-          <TeamView
-            workloads={data.workloads || []}
-            skills={data.skills || []}
-            onRefresh={refetch}
-            onOpenEmployeeModal={(emp) => {
-              setSelectedEmployee(emp || null)
-              setIsEmployeeModalOpen(true)
-            }}
-          />
-        )}
+          {/* Top Right Actions */}
+          <div className="flex items-center gap-2.5 self-start sm:self-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportReport}
+              className="text-xs border-[#D1DCD6] text-[#1A2E2B] hover:bg-[#F7F9F8] px-3.5 py-2 rounded-xl font-semibold gap-1.5 shadow-sm"
+            >
+              <Download className="w-3.5 h-3.5 text-[#5A716E]" />
+              <span>Export report</span>
+            </Button>
 
-        {activeTab === 'projects' && (
-          <ProjectsView
-            risks={data.risks || []}
-            onRefresh={refetch}
-            onOpenProjectModal={(proj) => {
-              setSelectedProject(proj || null)
-              setIsProjectModalOpen(true)
-            }}
-            onTriggerAgentPrompt={handleTriggerAgentPrompt}
-          />
-        )}
+            <Button
+              size="sm"
+              onClick={() => handleTriggerAgentPrompt('Generate an executive briefing on today\'s delivery health and recommend necessary interventions.')}
+              className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2 rounded-xl gap-1.5 shadow-sm transition-all"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Generate brief</span>
+            </Button>
 
-        {activeTab === 'tasks' && (
-          <TasksView
-            tasks={data.tasks || []}
-            projects={data.projects || []}
-            workloads={data.workloads || []}
-            onRefresh={refetch}
-            onOpenTaskModal={(task) => {
-              setSelectedTask(task || null)
-              setIsTaskModalOpen(true)
-            }}
-            onOpenDependencyModal={() => setIsDependencyModalOpen(true)}
-          />
-        )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleReseed}
+              disabled={isReseeding}
+              className="text-xs text-[#5A716E] hover:text-[#1A2E2B] hover:bg-[#F0F4F2] px-2.5 py-2 rounded-xl"
+              title="Reset state to baseline dataset"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isReseeding ? 'animate-spin' : ''}`} />
+            </Button>
+          </div>
+        </header>
 
-        {activeTab === 'optimization' && (
-          <OptimizationView
-            data={data}
-            onRefresh={refetch}
-            onApplyProposal={handleApplyProposal}
-            onRejectProposal={handleRejectProposal}
-          />
-        )}
+        {/* View Canvas Body */}
+        <main className="flex-1 p-6 sm:p-10">
+          {activeTab === 'overview' && (
+            <OverviewView
+              data={data}
+              onNavigateTab={setActiveTab}
+              onTriggerAgentPrompt={handleTriggerAgentPrompt}
+              onApplyProposal={handleApplyProposal}
+            />
+          )}
 
-        {activeTab === 'agent' && (
-          <AgentView
-            data={data}
-            onRefresh={refetch}
-            onApplyProposal={handleApplyProposal}
-            onRejectProposal={handleRejectProposal}
-          />
-        )}
+          {activeTab === 'team' && (
+            <TeamView
+              workloads={data.workloads || []}
+              skills={data.skills || []}
+              onRefresh={refetch}
+              onOpenEmployeeModal={(emp) => {
+                setSelectedEmployee(emp || null)
+                setIsEmployeeModalOpen(true)
+              }}
+            />
+          )}
 
-        {activeTab === 'activity' && (
-          <ActivityView auditLogs={data.auditLogs || []} />
-        )}
-      </main>
+          {activeTab === 'projects' && (
+            <ProjectsView
+              risks={data.risks || []}
+              onRefresh={refetch}
+              onOpenProjectModal={(proj) => {
+                setSelectedProject(proj || null)
+                setIsProjectModalOpen(true)
+              }}
+              onTriggerAgentPrompt={handleTriggerAgentPrompt}
+            />
+          )}
 
-      {/* Modals */}
+          {activeTab === 'tasks' && (
+            <TasksView
+              tasks={data.tasks || []}
+              projects={data.projects || []}
+              workloads={data.workloads || []}
+              onRefresh={refetch}
+              onOpenTaskModal={(task) => {
+                setSelectedTask(task || null)
+                setIsTaskModalOpen(true)
+              }}
+              onOpenDependencyModal={() => setIsDependencyModalOpen(true)}
+            />
+          )}
+
+          {activeTab === 'agent' && (
+            <AgentView
+              data={data}
+              onRefresh={refetch}
+              onApplyProposal={handleApplyProposal}
+              onRejectProposal={handleRejectProposal}
+            />
+          )}
+
+          {activeTab === 'reports' && (
+            <div className="space-y-10 max-w-6xl mx-auto">
+              <OptimizationView
+                data={data}
+                onRefresh={refetch}
+                onApplyProposal={handleApplyProposal}
+                onRejectProposal={handleRejectProposal}
+              />
+              <ActivityView auditLogs={data.auditLogs || []} />
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Interactive Modals */}
       <TaskModal
         isOpen={isTaskModalOpen}
         onClose={() => {

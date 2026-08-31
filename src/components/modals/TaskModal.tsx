@@ -119,38 +119,40 @@ export function TaskModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/80 backdrop-blur-sm">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between p-4 border-b border-neutral-800 bg-neutral-950/50">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-400" />
-            <h3 className="font-bold text-neutral-100 text-sm">{task ? 'Edit Task' : 'Create New Task'}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+      <div className="bg-white border border-[#E5ECE8] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 text-[#1A2E2B]">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#F0F4F2] bg-[#F7F9F8]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#E6F4F1] border border-[#C6E8E2] flex items-center justify-center text-[#0F766E]">
+              <Layers className="w-4 h-4" />
+            </div>
+            <h3 className="font-serif text-lg font-normal text-[#1A2E2B]">{task ? 'Edit Task' : 'Create New Task'}</h3>
           </div>
-          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-300">
+          <button onClick={onClose} className="text-[#809490] hover:text-[#1A2E2B] p-1 rounded-lg">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
-          {error && <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-900/60 text-rose-300">{error}</div>}
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-xs">
+          {error && <div className="p-3 rounded-xl bg-[#FDF0ED] border border-[#FADCD7] text-[#D9383A]">{error}</div>}
 
           <div>
-            <label className="block text-neutral-300 font-semibold mb-1">Task Title *</label>
+            <label className="block text-[#1A2E2B] font-semibold mb-1">Task Title *</label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Implement WebSocket gateway"
-              className="bg-neutral-950 border-neutral-800 text-xs"
+              className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl h-10"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Project *</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Project *</label>
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-md p-2 text-neutral-200"
+                className="w-full bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl p-2.5 text-[#1A2E2B]"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -161,11 +163,11 @@ export function TaskModal({
             </div>
 
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Assignee</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Assignee</label>
               <select
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-md p-2 text-neutral-200"
+                className="w-full bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl p-2.5 text-[#1A2E2B]"
               >
                 <option value="">Unassigned</option>
                 {workloads.map((w) => (
@@ -179,29 +181,29 @@ export function TaskModal({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Est. Hours</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Est. Hours</label>
               <Input
                 type="number"
                 value={estimatedHours}
                 onChange={(e) => setEstimatedHours(Number(e.target.value))}
-                className="bg-neutral-950 border-neutral-800 text-xs"
+                className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl"
               />
             </div>
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Rem. Hours</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Rem. Hours</label>
               <Input
                 type="number"
                 value={remainingHours}
                 onChange={(e) => setRemainingHours(Number(e.target.value))}
-                className="bg-neutral-950 border-neutral-800 text-xs"
+                className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl"
               />
             </div>
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Priority</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-md p-2 text-neutral-200"
+                className="w-full bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl p-2.5 text-[#1A2E2B]"
               >
                 <option value="LOW">LOW</option>
                 <option value="NORMAL">NORMAL</option>
@@ -213,20 +215,20 @@ export function TaskModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Deadline Date *</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Deadline Date *</label>
               <Input
                 type="date"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
-                className="bg-neutral-950 border-neutral-800 text-xs"
+                className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl"
               />
             </div>
             <div>
-              <label className="block text-neutral-300 font-semibold mb-1">Status</label>
+              <label className="block text-[#1A2E2B] font-semibold mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-md p-2 text-neutral-200"
+                className="w-full bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl p-2.5 text-[#1A2E2B]"
               >
                 <option value="TODO">TODO</option>
                 <option value="IN_PROGRESS">IN PROGRESS</option>
@@ -236,10 +238,10 @@ export function TaskModal({
             </div>
           </div>
 
-          {/* Required Skills Selection */}
+          {/* Required Skills */}
           <div>
-            <label className="block text-neutral-300 font-semibold mb-1.5">Required Skills</label>
-            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2 bg-neutral-950 rounded-lg border border-neutral-800">
+            <label className="block text-[#1A2E2B] font-semibold mb-1.5">Required Skills</label>
+            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2.5 bg-[#F7F9F8] rounded-xl border border-[#E5ECE8]">
               {skills.map((s) => {
                 const isSelected = selectedSkillIds.includes(s.id)
                 return (
@@ -247,10 +249,10 @@ export function TaskModal({
                     type="button"
                     key={s.id}
                     onClick={() => toggleSkill(s.id)}
-                    className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
                       isSelected
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
+                        ? 'bg-[#0A3B39] text-white'
+                        : 'bg-white text-[#5A716E] border border-[#E5ECE8] hover:bg-[#EEF2F0]'
                     }`}
                   >
                     {s.name}
@@ -260,11 +262,11 @@ export function TaskModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-800">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} className="border-neutral-800 text-neutral-400">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#F0F4F2]">
+            <Button type="button" variant="outline" size="sm" onClick={onClose} className="border-[#D1DCD6] text-[#5A716E] rounded-xl">
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading} size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+            <Button type="submit" disabled={isLoading} size="sm" className="bg-[#0A3B39] hover:bg-[#072B29] text-white font-semibold rounded-xl px-4">
               {isLoading ? 'Saving...' : task ? 'Update Task' : 'Create Task'}
             </Button>
           </div>

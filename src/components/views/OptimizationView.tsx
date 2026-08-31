@@ -19,15 +19,12 @@ import {
   AlertCircle,
   Clock
 } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 
 interface OptimizationViewProps {
   data: any
   onRefresh: () => void
-  onApplyProposal: (proposalId: string) => Promise<void>
+  onApplyProposal: (proposalId: string) => Promise<any>
   onRejectProposal: (proposalId: string) => Promise<void>
 }
 
@@ -108,75 +105,76 @@ export function OptimizationView({
   }
 
   const pendingProposals = proposals?.filter((p: any) => p.status === 'PENDING') || []
-  const pastProposals = proposals?.filter((p: any) => p.status !== 'PENDING') || []
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-neutral-100 flex items-center gap-2">
-            <BrainCircuit className="w-5 h-5 text-indigo-400" />
-            <span>Optimization Studio & Scenario Simulation</span>
-          </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Evaluate candidate reallocation scenarios, simulate what-if interventions, and approve state mutations.
+          <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#5A716E] mb-1">
+            OPTIMIZATION & SCENARIO PLANNING
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#1A2E2B] tracking-tight">
+            Solve delivery bottlenecks.
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A716E] mt-1.5">
+            Evaluate candidate reallocation scenarios and simulate what-if interventions.
           </p>
         </div>
+
         <Button
           onClick={handleGenerateScenarios}
           disabled={isLoadingCandidates}
-          size="sm"
-          className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs gap-1.5"
+          className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2.5 rounded-xl gap-2 shadow-sm self-start sm:self-end transition-all"
         >
           <Cpu className="w-4 h-4" />
           <span>{isLoadingCandidates ? 'Evaluating Feasible Scenarios...' : 'Run Optimization Solver'}</span>
         </Button>
       </div>
 
-      {/* 1. PENDING PROPOSALS SECTION (HUMAN-IN-THE-LOOP) */}
+      {/* 1. PENDING PROPOSALS (HUMAN-IN-THE-LOOP) */}
       {pendingProposals.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-bold text-neutral-100 uppercase tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#5A716E]">
               Pending Proposals Requiring Approval ({pendingProposals.length})
-            </h3>
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className="space-y-4">
             {pendingProposals.map((proposal: any) => {
               const afterMetrics = JSON.parse(proposal.afterMetrics || '{}')
-              const beforeMetrics = JSON.parse(proposal.beforeMetrics || '{}')
 
               return (
-                <Card
+                <div
                   key={proposal.id}
-                  className="bg-neutral-900 border-emerald-800/60 shadow-xl shadow-emerald-950/20 overflow-hidden"
+                  className="bg-white rounded-2xl border border-[#C6E8E2] shadow-sm overflow-hidden"
                 >
-                  <CardHeader className="bg-emerald-950/30 border-b border-emerald-900/40 p-4">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <div>
-                          <CardTitle className="text-sm font-bold text-emerald-200">
-                            Optimization Proposal #{proposal.id.slice(-6)}
-                          </CardTitle>
-                          <CardDescription className="text-xs text-neutral-400">
-                            Generated at {new Date(proposal.createdAt).toLocaleTimeString()} • State Hash Verified
-                          </CardDescription>
-                        </div>
+                  <div className="bg-[#E6F4F1] p-4 sm:p-5 border-b border-[#C6E8E2] flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-white border border-[#C6E8E2] flex items-center justify-center text-[#0F766E]">
+                        <Sparkles className="w-4 h-4" />
                       </div>
-                      <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs">
-                        PENDING APPROVAL
-                      </Badge>
+                      <div>
+                        <h3 className="font-bold text-sm text-[#0F766E]">
+                          Optimization Proposal #{proposal.id.slice(-6)}
+                        </h3>
+                        <p className="text-[11px] text-[#5A716E]">
+                          Generated at {new Date(proposal.createdAt).toLocaleTimeString()} • State Hash Verified
+                        </p>
+                      </div>
                     </div>
-                  </CardHeader>
 
-                  <CardContent className="p-5 space-y-4">
-                    <div className="text-xs text-neutral-300">
+                    <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white text-[#0F766E] border border-[#C6E8E2]">
+                      PENDING APPROVAL
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-6 space-y-4">
+                    <p className="text-xs text-[#5A716E]">
                       The AI agent and optimization solver have generated the following verified task reassignments:
-                    </div>
+                    </p>
 
                     {/* Changes list */}
                     <div className="space-y-2">
@@ -188,18 +186,20 @@ export function OptimizationView({
                         return (
                           <div
                             key={change.id}
-                            className="p-3 rounded-lg bg-neutral-950/80 border border-neutral-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                            className="p-3 rounded-xl bg-[#F7F9F8] border border-[#E5ECE8] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                           >
                             <div>
-                              <div className="font-semibold text-neutral-100">{task?.title}</div>
-                              <div className="text-neutral-500 text-[11px]">{task?.project?.name} • {task?.remainingHours}h remaining</div>
+                              <div className="font-semibold text-[#1A2E2B]">{task?.title}</div>
+                              <div className="text-[11px] text-[#809490]">
+                                {task?.project?.name} • {task?.remainingHours}h remaining
+                              </div>
                             </div>
                             <div className="flex items-center gap-2 font-medium">
-                              <span className="text-rose-400 bg-rose-950/40 px-2 py-1 rounded border border-rose-900/40">
+                              <span className="text-[#D9383A] bg-[#FDF0ED] px-2 py-0.5 rounded-md border border-[#FADCD7]">
                                 {from?.name || 'Unassigned'}
                               </span>
-                              <ArrowRight className="w-4 h-4 text-neutral-500" />
-                              <span className="text-emerald-400 bg-emerald-950/40 px-2 py-1 rounded border border-emerald-900/40">
+                              <ArrowRight className="w-4 h-4 text-[#809490]" />
+                              <span className="text-[#0F766E] bg-[#E6F4F1] px-2 py-0.5 rounded-md border border-[#C6E8E2]">
                                 {to?.name}
                               </span>
                             </div>
@@ -210,9 +210,9 @@ export function OptimizationView({
 
                     {/* Impact Highlights */}
                     {afterMetrics.impactHighlights && (
-                      <div className="p-3 bg-neutral-950/50 rounded-lg border border-neutral-800 text-xs space-y-1">
-                        <div className="font-semibold text-neutral-300">Projected Outcome & Compliance:</div>
-                        <ul className="list-disc list-inside space-y-0.5 text-neutral-400">
+                      <div className="p-3.5 bg-[#F7F9F8] rounded-xl border border-[#E5ECE8] text-xs space-y-1">
+                        <div className="font-semibold text-[#1A2E2B]">Projected Outcome & Compliance:</div>
+                        <ul className="list-disc list-inside space-y-0.5 text-[#5A716E]">
                           {afterMetrics.impactHighlights.map((h: string, idx: number) => (
                             <li key={idx}>{h}</li>
                           ))}
@@ -220,161 +220,151 @@ export function OptimizationView({
                       </div>
                     )}
 
-                    {/* Approval Action Buttons */}
-                    <div className="flex items-center justify-end gap-3 pt-2 border-t border-neutral-800">
+                    {/* Action Buttons */}
+                    <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F0F4F2]">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => onRejectProposal(proposal.id)}
-                        className="text-xs border-neutral-700 text-neutral-400 hover:text-neutral-200"
+                        className="text-xs border-[#D1DCD6] text-[#5A716E] hover:bg-[#F7F9F8]"
                       >
-                        <XCircle className="w-3.5 h-3.5 mr-1 text-neutral-500" />
                         Reject Plan
                       </Button>
                       <Button
                         size="sm"
                         onClick={() => onApplyProposal(proposal.id)}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 shadow-lg shadow-emerald-900/30"
+                        className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2 rounded-xl gap-1.5 shadow-sm"
                       >
                         <CheckCircle2 className="w-4 h-4" />
-                        Approve & Apply Transaction
+                        <span>Approve & Apply Transaction</span>
                       </Button>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               )
             })}
           </div>
         </div>
       )}
 
-      {/* 2. MULTI-SCENARIO CANDIDATE EVALUATION MATRIX */}
+      {/* 2. CANDIDATE SCENARIOS MATRIX */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-neutral-100 flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-indigo-400" />
-              <span>Multi-Scenario Optimization Matrix</span>
-            </h3>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              {totalEvaluated > 0
-                ? `${totalEvaluated} candidate reassignments evaluated against capacity, skills, and dependency ordering.`
-                : 'Click "Run Optimization Solver" to discover and rank optimal workload reallocations.'}
-            </p>
+            <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+              SOLVER EVALUATION
+            </div>
+            <h2 className="font-serif text-xl font-normal text-[#1A2E2B] mt-0.5">
+              Candidate reallocation scenarios
+            </h2>
           </div>
         </div>
 
         {candidateError && (
-          <div className="p-3 bg-rose-950/30 border border-rose-900/50 rounded-lg text-xs text-rose-300">
+          <div className="p-3 bg-[#FDF0ED] border border-[#FADCD7] rounded-xl text-xs text-[#D9383A]">
             {candidateError}
           </div>
         )}
 
         {candidates.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {candidates.map((scenario) => (
-              <Card
+              <div
                 key={scenario.id}
-                className={`bg-neutral-900 border-neutral-800 flex flex-col justify-between hover:border-neutral-700 transition-all ${
+                className={`bg-white rounded-2xl border p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4 transition-all ${
                   scenario.isRecommended
-                    ? 'border-indigo-500/80 shadow-xl shadow-indigo-950/30 ring-1 ring-indigo-500/50'
-                    : ''
+                    ? 'border-[#0A3B39] ring-2 ring-[#0A3B39]/20 shadow-md'
+                    : 'border-[#E5ECE8]'
                 }`}
               >
-                <CardHeader className="pb-3 border-b border-neutral-800">
-                  <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#F0F4F2]">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-neutral-100 text-sm">{scenario.title}</span>
+                        <h3 className="font-bold text-sm text-[#1A2E2B]">{scenario.title}</h3>
                         {scenario.isRecommended && (
-                          <Badge className="bg-indigo-600 text-white text-[10px] px-1.5 py-0">
+                          <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#0A3B39] text-white">
                             ★ RECOMMENDED
-                          </Badge>
+                          </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">Scenario Rank #{scenario.rank} • Optimization Score: {scenario.score} pts</p>
+                      <p className="text-[11px] text-[#5A716E] mt-0.5">
+                        Scenario Rank #{scenario.rank} • Optimization Score: {scenario.score} pts
+                      </p>
                     </div>
                   </div>
-                </CardHeader>
 
-                <CardContent className="p-4 space-y-4 flex-1 flex flex-col justify-between">
-                  <div className="space-y-3">
-                    {/* Before vs After Metric Comparison */}
+                  <div className="space-y-3 pt-3">
+                    {/* Before vs After comparison */}
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2.5 rounded-lg bg-neutral-950 border border-neutral-800 space-y-1">
-                        <div className="text-neutral-500 text-[10px] font-medium">Project Delivery Risk</div>
+                      <div className="p-3 rounded-xl bg-[#F7F9F8] border border-[#E5ECE8] space-y-1">
+                        <div className="text-[#809490] text-[10px] uppercase font-semibold">Project Risk</div>
                         <div className="flex items-center justify-between font-bold">
-                          <span className="text-neutral-400">{scenario.beforeRiskScore}</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-neutral-600" />
-                          <span className="text-emerald-400">{scenario.afterRiskScore}</span>
+                          <span className="text-[#5A716E]">{scenario.beforeRiskScore}</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#809490]" />
+                          <span className="text-[#0F766E]">{scenario.afterRiskScore}</span>
                         </div>
-                        <div className="text-[10px] text-emerald-500 font-semibold">
+                        <div className="text-[10px] text-[#0F766E] font-semibold">
                           -{scenario.riskReduction} pts Risk Reduction
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-lg bg-neutral-950 border border-neutral-800 space-y-1">
-                        <div className="text-neutral-500 text-[10px] font-medium">Max Team Utilization</div>
+                      <div className="p-3 rounded-xl bg-[#F7F9F8] border border-[#E5ECE8] space-y-1">
+                        <div className="text-[#809490] text-[10px] uppercase font-semibold">Max Utilization</div>
                         <div className="flex items-center justify-between font-bold">
-                          <span className="text-rose-400">{scenario.beforeMaxUtilization}%</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-neutral-600" />
-                          <span className="text-emerald-400">{scenario.afterMaxUtilization}%</span>
+                          <span className="text-[#D9383A]">{scenario.beforeMaxUtilization}%</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#809490]" />
+                          <span className="text-[#0F766E]">{scenario.afterMaxUtilization}%</span>
                         </div>
-                        <div className="text-[10px] text-emerald-500 font-semibold">
-                          Balanced & Safe
+                        <div className="text-[10px] text-[#0F766E] font-semibold">
+                          Safe & Balanced
                         </div>
                       </div>
                     </div>
 
-                    {/* Constraint Verification Badges */}
+                    {/* Badges */}
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <Badge variant="outline" className="text-[9px] border-emerald-700/50 text-emerald-400 bg-emerald-950/20">
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] border border-[#C6E8E2]">
                         ✓ Skills: {scenario.skillCompliance}
-                      </Badge>
-                      <Badge variant="outline" className="text-[9px] border-emerald-700/50 text-emerald-400 bg-emerald-950/20">
+                      </span>
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] border border-[#C6E8E2]">
                         ✓ Capacity: {scenario.capacityCompliance}
-                      </Badge>
-                      <Badge variant="outline" className="text-[9px] border-emerald-700/50 text-emerald-400 bg-emerald-950/20">
+                      </span>
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] border border-[#C6E8E2]">
                         ✓ Dependencies: {scenario.dependencyCompliance}
-                      </Badge>
+                      </span>
                     </div>
 
-                    {/* Rationale */}
-                    <p className="text-xs text-neutral-300 bg-neutral-950/50 p-2.5 rounded-lg border border-neutral-800">
+                    <p className="text-xs text-[#5A716E] bg-[#F7F9F8] p-3 rounded-xl border border-[#E5ECE8]">
                       {scenario.explanation}
                     </p>
                   </div>
+                </div>
 
-                  {/* Propose Button */}
-                  <div className="pt-2 border-t border-neutral-800 flex justify-end">
-                    <Button
-                      size="sm"
-                      onClick={() => handleCreateProposal(scenario.id)}
-                      className={`text-xs gap-1.5 ${
-                        scenario.isRecommended
-                          ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                          : 'border-neutral-700 text-neutral-300 hover:bg-neutral-800'
-                      }`}
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Stage as Proposal</span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                <div className="pt-3 border-t border-[#F0F4F2] flex justify-end">
+                  <Button
+                    size="sm"
+                    onClick={() => handleCreateProposal(scenario.id)}
+                    className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2 rounded-xl gap-1.5 shadow-sm"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Stage as Proposal</span>
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
         ) : (
-          <div className="p-8 rounded-xl border border-neutral-800 bg-neutral-900/50 text-center space-y-3">
-            <Cpu className="w-8 h-8 text-neutral-600 mx-auto" />
-            <div className="text-sm font-semibold text-neutral-300">Ready to Optimize Workload</div>
-            <p className="text-xs text-neutral-500 max-w-md mx-auto">
-              Run the deterministic optimization engine to evaluate qualified candidates, check skill matrices, and compute candidate scores.
+          <div className="p-8 rounded-2xl border border-[#E5ECE8] bg-white text-center space-y-3 shadow-sm">
+            <Cpu className="w-8 h-8 text-[#809490] mx-auto" />
+            <div className="text-sm font-semibold text-[#1A2E2B]">Ready to Run Optimization Solver</div>
+            <p className="text-xs text-[#5A716E] max-w-md mx-auto">
+              Run the deterministic solver to score and rank optimal workload reallocations against capacity, skills, and dependencies.
             </p>
             <Button
               size="sm"
               onClick={handleGenerateScenarios}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+              className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2 rounded-xl"
             >
               Run Optimization Solver
             </Button>
@@ -382,127 +372,102 @@ export function OptimizationView({
         )}
       </div>
 
-      {/* 3. INTERACTIVE WHAT-IF SIMULATION SANDBOX */}
-      <Card className="bg-neutral-900 border-neutral-800">
-        <CardHeader className="border-b border-neutral-800 pb-3">
-          <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Play className="w-4 h-4 text-emerald-400" />
-            <span>Interactive "What-If" Simulation Sandbox</span>
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Test custom task reassignments in-memory without altering the database to verify skill compatibility and risk impact.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-5 space-y-5">
-          {/* Controls row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                Select Movable Task:
-              </label>
-              <select
-                value={simTaskId}
-                onChange={(e) => setSimTaskId(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-md text-xs text-neutral-200 p-2.5 focus:outline-none focus:border-indigo-500"
-              >
-                {tasks.map((t: any) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title} ({t.remainingHours}h) • Current: {t.assignee?.name || 'Unassigned'}
-                  </option>
-                ))}
-              </select>
-            </div>
+      {/* 3. INTERACTIVE WHAT-IF SANDBOX */}
+      <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-5">
+        <div className="pb-3 border-b border-[#F0F4F2]">
+          <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+            SANDBOX
+          </div>
+          <h2 className="font-serif text-xl font-normal text-[#1A2E2B] mt-0.5">
+            Interactive "What-If" Simulation
+          </h2>
+          <p className="text-xs text-[#5A716E] mt-0.5">
+            Test custom task reassignments in-memory without altering the database to verify constraints and risk impact.
+          </p>
+        </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                Select Target Candidate Assignee:
-              </label>
-              <select
-                value={simTargetEmployeeId}
-                onChange={(e) => setSimTargetEmployeeId(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-md text-xs text-neutral-200 p-2.5 focus:outline-none focus:border-indigo-500"
-              >
-                {workloads.map((w: any) => (
-                  <option key={w.employeeId} value={w.employeeId}>
-                    {w.name} ({w.role}) • {w.utilization}% load
-                  </option>
-                ))}
-              </select>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#1A2E2B] mb-1.5">
+              Select Movable Task:
+            </label>
+            <select
+              value={simTaskId}
+              onChange={(e) => setSimTaskId(e.target.value)}
+              className="w-full bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl text-xs text-[#1A2E2B] p-2.5 focus:outline-none focus:border-[#0A3B39]"
+            >
+              {tasks.map((t: any) => (
+                <option key={t.id} value={t.id}>
+                  {t.title} ({t.remainingHours}h) • Current: {t.assignee?.name || 'Unassigned'}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <Button
-            onClick={handleRunSimulation}
-            disabled={isSimulating}
-            size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1.5"
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>{isSimulating ? 'Simulating...' : 'Execute What-If Simulation'}</span>
-          </Button>
+          <div>
+            <label className="block text-xs font-semibold text-[#1A2E2B] mb-1.5">
+              Select Target Assignee:
+            </label>
+            <select
+              value={simTargetEmployeeId}
+              onChange={(e) => setSimTargetEmployeeId(e.target.value)}
+              className="w-full bg-[#F7F9F8] border border-[#E5ECE8] rounded-xl text-xs text-[#1A2E2B] p-2.5 focus:outline-none focus:border-[#0A3B39]"
+            >
+              {workloads.map((w: any) => (
+                <option key={w.employeeId} value={w.employeeId}>
+                  {w.name} ({w.role}) • {w.utilization}% load
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
-          {/* Simulation Output Card */}
-          {simulationResult && (
-            <div className="p-4 rounded-xl border border-neutral-800 bg-neutral-950/80 space-y-4">
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-                <h4 className="font-semibold text-xs text-neutral-200 flex items-center gap-2">
-                  <span>Simulation Verdict:</span>
-                  {simulationResult.isValid ? (
-                    <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-[10px]">
-                      PASS - FEASIBLE REALLOCATION
-                    </Badge>
-                  ) : (
-                    <Badge variant="destructive" className="text-[10px]">
-                      CONSTRAINT VIOLATION
-                    </Badge>
-                  )}
-                </h4>
+        <Button
+          onClick={handleRunSimulation}
+          disabled={isSimulating}
+          className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 py-2.5 rounded-xl gap-2 shadow-sm transition-all"
+        >
+          <Play className="w-3.5 h-3.5" />
+          <span>{isSimulating ? 'Simulating...' : 'Execute What-If Simulation'}</span>
+        </Button>
+
+        {/* Simulation Output Card */}
+        {simulationResult && (
+          <div className="p-4 rounded-xl border border-[#E5ECE8] bg-[#F7F9F8] space-y-3">
+            <div className="flex items-center justify-between border-b border-[#E5ECE8] pb-2">
+              <span className="font-semibold text-xs text-[#1A2E2B]">Simulation Result</span>
+              {simulationResult.isValid ? (
+                <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] border border-[#C6E8E2]">
+                  PASS — FEASIBLE
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#FDF0ED] text-[#D9383A] border border-[#FADCD7]">
+                  CONSTRAINT VIOLATION
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-3 bg-white rounded-xl border border-[#E5ECE8]">
+                <div className="font-semibold text-[#1A2E2B] mb-1">Skill Match</div>
+                <p className="text-[11px] text-[#5A716E]">{simulationResult.skillCompatibility.details}</p>
               </div>
 
-              {/* Checks */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 bg-neutral-900 rounded-lg border border-neutral-800">
-                  <div className="font-semibold text-neutral-300 mb-1 flex items-center gap-1.5">
-                    {simulationResult.skillCompatibility.passed ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : (
-                      <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                    )}
-                    <span>Skill Match</span>
-                  </div>
-                  <p className="text-[11px] text-neutral-400">{simulationResult.skillCompatibility.details}</p>
-                </div>
-
-                <div className="p-3 bg-neutral-900 rounded-lg border border-neutral-800">
-                  <div className="font-semibold text-neutral-300 mb-1 flex items-center gap-1.5">
-                    {simulationResult.capacityCompatibility.passed ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : (
-                      <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                    )}
-                    <span>Capacity Headroom</span>
-                  </div>
-                  <p className="text-[11px] text-neutral-400">{simulationResult.capacityCompatibility.details}</p>
-                </div>
-
-                <div className="p-3 bg-neutral-900 rounded-lg border border-neutral-800">
-                  <div className="font-semibold text-neutral-300 mb-1 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Project Risk Impact</span>
-                  </div>
-                  <p className="text-[11px] text-neutral-400">
-                    Risk changes from {simulationResult.beforeMetrics.projectRiskScore} → {simulationResult.simulatedMetrics.projectRiskScore} (-{simulationResult.simulatedMetrics.riskReduction} pts)
-                  </p>
-                </div>
+              <div className="p-3 bg-white rounded-xl border border-[#E5ECE8]">
+                <div className="font-semibold text-[#1A2E2B] mb-1">Capacity Headroom</div>
+                <p className="text-[11px] text-[#5A716E]">{simulationResult.capacityCompatibility.details}</p>
               </div>
 
-              <div className="text-xs text-neutral-300 bg-neutral-900/60 p-3 rounded-lg border border-neutral-800">
-                {simulationResult.summary}
+              <div className="p-3 bg-white rounded-xl border border-[#E5ECE8]">
+                <div className="font-semibold text-[#1A2E2B] mb-1">Risk Impact</div>
+                <p className="text-[11px] text-[#5A716E]">
+                  {simulationResult.beforeMetrics.projectRiskScore} → {simulationResult.simulatedMetrics.projectRiskScore} (-{simulationResult.simulatedMetrics.riskReduction} pts)
+                </p>
               </div>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

@@ -2,14 +2,12 @@
 
 import React, { useState } from 'react'
 import {
+  ArrowRight,
   Bot,
-  BrainCircuit,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  Clock,
   Code2,
-  Cpu,
   Layers,
   Send,
   Sparkles,
@@ -17,8 +15,6 @@ import {
   Wrench,
   XCircle
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -51,8 +47,8 @@ export function AgentView({
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'model',
-      text: "Greetings! I am Orchestr, your AI operations and delivery intelligence agent. I continuously inspect live team capacity, skills, task deadlines, and dependencies to detect delivery bottlenecks and compute optimal reallocations.\n\nHow can I help optimize your team's operational state today?",
-      createdAt: new Date().toLocaleTimeString()
+      text: "I've reviewed today's delivery signals. Project Phoenix is the only programme requiring a decision before close of business.\n\nHow can I help optimize your team's operational state today?",
+      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ])
   const [input, setInput] = useState('')
@@ -60,11 +56,10 @@ export function AgentView({
   const [expandedToolIndex, setExpandedToolIndex] = useState<string | null>(null)
 
   const quickPrompts = [
-    'Investigate why Project Phoenix is at critical risk.',
-    'Find the biggest bottleneck across the team.',
-    'Optimize the team workload for the next 7 days.',
-    'What happens if I move Analytics Executive Dashboard UI to Priya Sharma?',
-    'Who has available capacity to take on backend tasks?'
+    'Why is Phoenix at risk?',
+    'Show capacity for next week',
+    'Find delivery bottlenecks',
+    'Optimize the team workload for the next 7 days'
   ]
 
   const handleSend = async (promptText: string) => {
@@ -73,7 +68,7 @@ export function AgentView({
     const userMessage: Message = {
       role: 'user',
       text: promptText,
-      createdAt: new Date().toLocaleTimeString()
+      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
 
     setMessages((prev) => [...prev, userMessage])
@@ -101,7 +96,7 @@ export function AgentView({
             role: 'model',
             text: dataResult.response,
             toolLogs: dataResult.toolLogs,
-            createdAt: new Date().toLocaleTimeString()
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           }
         ])
       } else if (dataResult.error) {
@@ -110,7 +105,7 @@ export function AgentView({
           {
             role: 'model',
             text: `Agent Error: ${dataResult.error}`,
-            createdAt: new Date().toLocaleTimeString()
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           }
         ])
       }
@@ -122,7 +117,7 @@ export function AgentView({
         {
           role: 'model',
           text: `Request Failed: ${err.message}`,
-          createdAt: new Date().toLocaleTimeString()
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ])
     } finally {
@@ -134,14 +129,14 @@ export function AgentView({
     setIsLoading(true)
     try {
       const result = await onApplyProposal(proposalId)
-      if (result.success && result.verification) {
+      if (result?.success && result.verification) {
         const v = result.verification
         setMessages((prev) => [
           ...prev,
           {
             role: 'model',
             text: `✅ **Verification Complete: Proposal Executed**\n\nThe transaction was successfully committed. I have verified the resulting live state:\n\n- **Project Risks Verified:** Overloaded bottlenecks have been relieved.\n- **Remaining Bottlenecks:** ${v.remainingBottlenecks.length > 0 ? v.remainingBottlenecks.join(', ') : 'None'}\n\nThe system constraint checks passed perfectly. Let me know if you want me to optimize further.`,
-            createdAt: new Date().toLocaleTimeString()
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           }
         ])
       }
@@ -151,7 +146,7 @@ export function AgentView({
         {
           role: 'model',
           text: `❌ **Execution Failed**\n\n${err.message}`,
-          createdAt: new Date().toLocaleTimeString()
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ])
     } finally {
@@ -166,7 +161,7 @@ export function AgentView({
       {
         role: 'model',
         text: `Proposal rejected and discarded. How else can I help?`,
-        createdAt: new Date().toLocaleTimeString()
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }
     ])
   }
@@ -174,211 +169,250 @@ export function AgentView({
   const pendingProposal = data?.proposals?.find((p: any) => p.status === 'PENDING')
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-neutral-100 flex items-center gap-2">
-            <Bot className="w-5 h-5 text-indigo-400" />
-            <span>Orchestr Agent Operations Center</span>
-          </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Multi-step reasoning engine with live tool execution, deterministic risk verification, and human-in-the-loop proposals.
+          <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#5A716E] mb-1">
+            OPERATIONS INTELLIGENCE
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#1A2E2B] tracking-tight">
+            Ask the delivery desk.
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A716E] mt-1.5">
+            A grounded, current view for operational decision-making.
           </p>
         </div>
-      </div>
 
-      {pendingProposal && (
-        <div className="p-4 bg-indigo-900/20 border border-indigo-500/30 rounded-xl mb-4 flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-indigo-300">Pending Optimization Proposal</h3>
-            <p className="text-xs text-indigo-400/80 mt-1">
-              I have drafted a safe reallocation plan. It requires your approval before database mutation.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleRejectProposalInChat(pendingProposal.id)}
-              disabled={isLoading}
-              className="text-xs border-neutral-700 hover:bg-neutral-800"
-            >
-              Reject
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => handleApproveProposalInChat(pendingProposal.id)}
-              disabled={isLoading}
-              className="text-xs bg-indigo-600 hover:bg-indigo-700"
-            >
-              Approve & Execute
-            </Button>
-          </div>
+        {/* Live monitoring status badge */}
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E5ECE8] text-xs text-[#5A716E] shadow-sm self-start sm:self-end">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="font-medium text-[11px]">Monitoring live portfolio data</span>
         </div>
-      )}
-
-      {/* Quick Prompts Carousel */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <span className="text-xs font-semibold text-neutral-400 shrink-0 flex items-center gap-1">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          Quick Actions:
-        </span>
-        {quickPrompts.map((qp, idx) => (
-          <button
-            key={idx}
-            onClick={() => handleSend(qp)}
-            disabled={isLoading}
-            className="text-xs px-3 py-1.5 rounded-lg border border-neutral-800 bg-neutral-900/60 hover:bg-neutral-800 text-neutral-300 transition-colors shrink-0 disabled:opacity-50"
-          >
-            "{qp}"
-          </button>
-        ))}
       </div>
 
-      {/* Chat Container */}
-      <Card className="bg-neutral-900 border-neutral-800 h-[650px] flex flex-col overflow-hidden shadow-2xl">
-        <CardHeader className="py-3 px-4 border-b border-neutral-800 flex flex-row items-center justify-between bg-neutral-950/40">
-          <div className="flex items-center gap-2">
-            <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
-              Active Agent Session • Gemini 2.5 Multi-Tool Runtime
-            </CardTitle>
+      {/* Main 2-Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Main Chat Box (2/3 width) */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5ECE8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col h-[650px] overflow-hidden">
+          {/* Chat Header */}
+          <div className="p-4 sm:p-5 border-b border-[#F0F4F2] flex items-center justify-between bg-white">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#E6F4F1] border border-[#C6E8E2] flex items-center justify-center text-[#0F766E]">
+                <Bot className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-[#1A2E2B]">Orchestr Agent</h3>
+                <p className="text-xs text-[#5A716E]">Delivery planning and decision support</p>
+              </div>
+            </div>
+
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] border border-[#C6E8E2]">
+              READY
+            </span>
           </div>
-          <Badge variant="outline" className="text-[10px] border-neutral-700 text-neutral-400 font-mono">
-            10 Structured Tools Available
-          </Badge>
-        </CardHeader>
 
-        <CardContent className="flex-1 p-0 overflow-hidden">
-          <ScrollArea className="h-full p-4 sm:p-6 space-y-4">
-            <div className="space-y-6">
-              {messages.map((msg, msgIdx) => {
-                const isUser = msg.role === 'user'
+          {/* Chat Messages Body */}
+          <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-5 bg-white">
+            {/* Pending Proposal Callout in Chat if present */}
+            {pendingProposal && (
+              <div className="p-4 rounded-xl bg-[#FDF0ED] border border-[#FADCD7] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-xs text-[#D9383A]">
+                    Pending Optimization Proposal
+                  </span>
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white text-[#D9383A] border border-[#FADCD7]">
+                    REQUIRES APPROVAL
+                  </span>
+                </div>
+                <p className="text-xs text-[#6B2F30]">
+                  I have calculated a safe workload redistribution to unblock the critical path.
+                </p>
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleRejectProposalInChat(pendingProposal.id)}
+                    disabled={isLoading}
+                    className="text-xs border-[#D1DCD6] text-[#5A716E] hover:bg-white h-8"
+                  >
+                    Reject
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => handleApproveProposalInChat(pendingProposal.id)}
+                    disabled={isLoading}
+                    className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold h-8 px-3"
+                  >
+                    Approve & Execute
+                  </Button>
+                </div>
+              </div>
+            )}
 
-                return (
-                  <div key={msgIdx} className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
-                    {!isUser && (
-                      <div className="h-8 w-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                        <Bot className="w-4 h-4 text-indigo-400" />
-                      </div>
-                    )}
+            {/* Message Stream */}
+            {messages.map((msg, msgIdx) => {
+              const isUser = msg.role === 'user'
 
-                    <div className={`max-w-[85%] sm:max-w-[75%] space-y-2`}>
-                      {/* Tool Execution Logs Accordion if Present */}
-                      {msg.toolLogs && msg.toolLogs.length > 0 && (
-                        <div className="space-y-1.5 pb-2">
-                          <div className="text-[11px] font-semibold text-neutral-400 flex items-center gap-1.5">
-                            <Wrench className="w-3.5 h-3.5 text-indigo-400" />
-                            <span>Tool Execution Trace ({msg.toolLogs.length} step{msg.toolLogs.length > 1 ? 's' : ''}):</span>
-                          </div>
-                          <div className="space-y-1">
-                            {msg.toolLogs.map((tl, tlIdx) => {
-                              const key = `${msgIdx}-${tlIdx}`
-                              const isExp = expandedToolIndex === key
+              return (
+                <div key={msgIdx} className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
+                  {!isUser && (
+                    <div className="w-7 h-7 rounded-lg bg-[#E6F4F1] border border-[#C6E8E2] flex items-center justify-center text-[#0F766E] shrink-0 mt-0.5">
+                      <Bot className="w-4 h-4" />
+                    </div>
+                  )}
 
-                              return (
-                                <div key={tlIdx} className="rounded-md border border-neutral-800 bg-neutral-950/80 text-xs overflow-hidden">
-                                  <button
-                                    onClick={() => setExpandedToolIndex(isExp ? null : key)}
-                                    className="w-full p-2 text-left flex items-center justify-between text-neutral-300 hover:bg-neutral-900/60 font-mono text-[11px]"
-                                  >
-                                    <span className="flex items-center gap-1.5">
-                                      <Code2 className="w-3 h-3 text-indigo-400" />
-                                      <span className="font-semibold text-indigo-300">{tl.name}</span>
-                                      <span className="text-neutral-500">({JSON.stringify(tl.args).slice(0, 40)}...)</span>
-                                    </span>
-                                    {isExp ? <ChevronDown className="w-3.5 h-3.5 text-neutral-500" /> : <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />}
-                                  </button>
-                                  {isExp && (
-                                    <div className="p-2.5 border-t border-neutral-800 bg-neutral-950 font-mono text-[10px] space-y-2 overflow-x-auto text-neutral-400">
-                                      <div>
-                                        <span className="text-neutral-500">Arguments:</span>
-                                        <pre className="text-indigo-300">{JSON.stringify(tl.args, null, 2)}</pre>
-                                      </div>
-                                      <div>
-                                        <span className="text-neutral-500">Structured Response:</span>
-                                        <pre className="text-emerald-400">{JSON.stringify(tl.result, null, 2)}</pre>
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              )
-                            })}
-                          </div>
+                  <div className="max-w-[85%] space-y-2">
+                    {/* Tool Execution Logs Accordion if Present */}
+                    {msg.toolLogs && msg.toolLogs.length > 0 && (
+                      <div className="space-y-1.5 pb-1">
+                        <div className="text-[11px] font-semibold text-[#5A716E] flex items-center gap-1.5">
+                          <Wrench className="w-3.5 h-3.5 text-[#0F766E]" />
+                          <span>Tool Execution Trace ({msg.toolLogs.length} step{msg.toolLogs.length > 1 ? 's' : ''}):</span>
                         </div>
-                      )}
+                        <div className="space-y-1">
+                          {msg.toolLogs.map((tl, tlIdx) => {
+                            const key = `${msgIdx}-${tlIdx}`
+                            const isExp = expandedToolIndex === key
 
-                      {/* Main Message Bubble */}
-                      <div
-                        className={`p-4 rounded-2xl text-xs leading-relaxed ${
-                          isUser
-                            ? 'bg-indigo-600 text-white rounded-tr-none shadow-md shadow-indigo-600/20'
-                            : 'bg-neutral-950 border border-neutral-800 text-neutral-200 rounded-tl-none space-y-2 whitespace-pre-wrap'
-                        }`}
-                      >
-                        {msg.text}
-                      </div>
-
-                      <span className="text-[10px] text-neutral-500 block px-1">
-                        {msg.createdAt}
-                      </span>
-                    </div>
-
-                    {isUser && (
-                      <div className="h-8 w-8 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <User className="w-4 h-4 text-neutral-300" />
+                            return (
+                              <div key={tlIdx} className="rounded-lg border border-[#E5ECE8] bg-[#F7F9F8] text-xs overflow-hidden">
+                                <button
+                                  onClick={() => setExpandedToolIndex(isExp ? null : key)}
+                                  className="w-full p-2 text-left flex items-center justify-between text-[#1A2E2B] hover:bg-[#EEF2F0] font-mono text-[11px]"
+                                >
+                                  <span className="flex items-center gap-1.5">
+                                    <Code2 className="w-3.5 h-3.5 text-[#0F766E]" />
+                                    <span className="font-bold text-[#0A3B39]">{tl.name}</span>
+                                    <span className="text-[#809490]">({JSON.stringify(tl.args).slice(0, 30)}...)</span>
+                                  </span>
+                                  {isExp ? <ChevronDown className="w-3.5 h-3.5 text-[#809490]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#809490]" />}
+                                </button>
+                                {isExp && (
+                                  <div className="p-2.5 border-t border-[#E5ECE8] bg-white font-mono text-[10px] space-y-2 overflow-x-auto text-[#1A2E2B]">
+                                    <div>
+                                      <span className="text-[#809490] font-bold">Arguments:</span>
+                                      <pre className="text-[#0A3B39]">{JSON.stringify(tl.args, null, 2)}</pre>
+                                    </div>
+                                    <div>
+                                      <span className="text-[#809490] font-bold">Structured Result:</span>
+                                      <pre className="text-[#0F766E]">{JSON.stringify(tl.result, null, 2)}</pre>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
                       </div>
                     )}
-                  </div>
-                )
-              })}
 
-              {/* Loading indicator */}
-              {isLoading && (
-                <div className="flex gap-3 justify-start">
-                  <div className="h-8 w-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                    <Bot className="w-4 h-4 text-indigo-400 animate-spin" />
-                  </div>
-                  <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 text-xs text-neutral-400 animate-pulse space-y-1">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
-                      <span>Investigating live state and executing tools...</span>
+                    {/* Main Message Bubble */}
+                    <div
+                      className={`p-4 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${
+                        isUser
+                          ? 'bg-[#0A3B39] text-white rounded-tr-none shadow-sm'
+                          : 'bg-[#F5F7F6] border border-[#E5ECE8] text-[#1A2E2B] rounded-tl-none'
+                      }`}
+                    >
+                      {msg.text}
                     </div>
+
+                    <span className="text-[10px] text-[#809490] block px-1">
+                      {msg.createdAt}
+                    </span>
                   </div>
                 </div>
-              )}
-            </div>
-          </ScrollArea>
-        </CardContent>
+              )
+            })}
 
-        {/* Input Bar */}
-        <CardFooter className="p-3 border-t border-neutral-800 bg-neutral-950/60">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleSend(input)
-            }}
-            className="flex w-full gap-2"
-          >
-            <Input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Orchestr to diagnose, investigate, or optimize..."
-              disabled={isLoading}
-              className="bg-neutral-900 border-neutral-800 text-xs text-neutral-200 focus-visible:ring-indigo-500"
-            />
-            <Button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 gap-1.5"
+            {/* Loading Spinner */}
+            {isLoading && (
+              <div className="flex gap-3 justify-start">
+                <div className="w-7 h-7 rounded-lg bg-[#E6F4F1] border border-[#C6E8E2] flex items-center justify-center text-[#0F766E] shrink-0">
+                  <Bot className="w-4 h-4 animate-spin" />
+                </div>
+                <div className="p-4 rounded-2xl bg-[#F5F7F6] border border-[#E5ECE8] text-xs text-[#5A716E] animate-pulse">
+                  Investigating live state and executing tools...
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Chat Input Bar */}
+          <div className="p-3.5 border-t border-[#F0F4F2] bg-white">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                handleSend(input)
+              }}
+              className="flex items-center gap-2"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span>Send</span>
-            </Button>
-          </form>
-        </CardFooter>
-      </Card>
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask about delivery, workload, or risk..."
+                disabled={isLoading}
+                className="bg-[#F7F9F8] border-[#E5ECE8] text-xs text-[#1A2E2B] rounded-xl h-10 px-3.5 focus-visible:ring-[#0A3B39]"
+              />
+              <Button
+                type="submit"
+                disabled={isLoading || !input.trim()}
+                className="bg-[#0A3B39] hover:bg-[#072B29] text-white text-xs font-semibold px-4 h-10 rounded-xl gap-1.5 transition-all"
+              >
+                <span>Send</span>
+                <Send className="w-3.5 h-3.5" />
+              </Button>
+            </form>
+          </div>
+        </div>
+
+        {/* Right Column: Suggested Prompts & Current Brief (1/3 width) */}
+        <div className="space-y-6">
+          {/* Card 1: Suggested Prompts */}
+          <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-3">
+            <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+              SUGGESTED PROMPTS
+            </div>
+            <div className="space-y-2">
+              {quickPrompts.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSend(prompt)}
+                  disabled={isLoading}
+                  className="w-full text-left p-3 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F7F9F8] text-xs text-[#1A2E2B] font-medium flex items-center justify-between group transition-colors"
+                >
+                  <span>{prompt}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#809490] group-hover:translate-x-0.5 group-hover:text-[#0A3B39] transition-all" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Card 2: Current Brief */}
+          <div className="bg-white rounded-2xl border border-[#E5ECE8] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-4">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5A716E]">
+                CURRENT BRIEF
+              </div>
+              <h3 className="font-serif text-xl font-normal text-[#1A2E2B] mt-1">
+                One decision pending
+              </h3>
+              <p className="text-xs text-[#5A716E] mt-1.5 leading-relaxed">
+                Reassign Phoenix regression testing to remove Arjun's critical-path overload.
+              </p>
+            </div>
+
+            <button
+              onClick={() => handleSend('Show me the proposed reallocation for Project Phoenix.')}
+              className="text-xs font-semibold text-[#0A3B39] hover:underline flex items-center gap-1 group pt-1"
+            >
+              <span>Open recommendation</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
