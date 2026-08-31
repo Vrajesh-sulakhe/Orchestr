@@ -238,6 +238,8 @@ export function CommandCenter() {
               onRefresh={refetch}
               onApplyProposal={handleApplyProposal}
               onRejectProposal={handleRejectProposal}
+              initialPrompt={initialAgentPrompt}
+              onClearInitialPrompt={() => setInitialAgentPrompt(null)}
             />
           )}
 

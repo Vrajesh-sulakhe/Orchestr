@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ArrowRight,
   Bot,
@@ -17,13 +17,14 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ScrollArea } from '@/components/ui/scroll-area'
 
 interface AgentViewProps {
   data: any
   onRefresh: () => void
   onApplyProposal: (proposalId: string) => Promise<any>
   onRejectProposal: (proposalId: string) => Promise<void>
+  initialPrompt?: string | null
+  onClearInitialPrompt?: () => void
 }
 
 interface Message {
@@ -42,7 +43,9 @@ export function AgentView({
   data,
   onRefresh,
   onApplyProposal,
-  onRejectProposal
+  onRejectProposal,
+  initialPrompt,
+  onClearInitialPrompt
 }: AgentViewProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -125,6 +128,14 @@ export function AgentView({
     }
   }
 
+  // Handle auto-trigger from external prompt
+  useEffect(() => {
+    if (initialPrompt && initialPrompt.trim()) {
+      handleSend(initialPrompt)
+      if (onClearInitialPrompt) onClearInitialPrompt()
+    }
+  }, [initialPrompt])
+
   const handleApproveProposalInChat = async (proposalId: string) => {
     setIsLoading(true)
     try {
@@ -135,7 +146,7 @@ export function AgentView({
           ...prev,
           {
             role: 'model',
-            text: `✅ **Verification Complete: Proposal Executed**\n\nThe transaction was successfully committed. I have verified the resulting live state:\n\n- **Project Risks Verified:** Overloaded bottlenecks have been relieved.\n- **Remaining Bottlenecks:** ${v.remainingBottlenecks.length > 0 ? v.remainingBottlenecks.join(', ') : 'None'}\n\nThe system constraint checks passed perfectly. Let me know if you want me to optimize further.`,
+            text: `✅ **Verification Complete: Proposal Executed**\n\nThe transaction was successfully committed. I have verified the resulting live state:\n\n- **Project Risks Verified:** Overloaded bottlenecks have been relieved.\n- **Remaining Bottlenecks:** ${v.remainingBottlenecks?.length > 0 ? v.remainingBottlenecks.join(', ') : 'None'}\n\nThe system constraint checks passed perfectly. Let me know if you want me to optimize further.`,
             createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           }
         ])
