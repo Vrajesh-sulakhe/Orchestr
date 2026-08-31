@@ -93,9 +93,11 @@ export function TasksView({
   }
 
   // Project meta dictionary
-  const projectMeta: Record<string, { initials: string; status: string; statusBg: string; statusText: string; desc: string; barColor: string }> = {
+  const projectMeta: Record<string, { initials: string; initialsBg: string; initialsText: string; status: string; statusBg: string; statusText: string; desc: string; barColor: string }> = {
     'Project Phoenix': {
       initials: 'PH',
+      initialsBg: 'bg-[#FDF0ED]',
+      initialsText: 'text-[#D9383A]',
       status: 'CRITICAL',
       statusBg: 'bg-[#FDF0ED] border-[#FADCD7]',
       statusText: 'text-[#D9383A]',
@@ -104,6 +106,8 @@ export function TasksView({
     },
     'Project Apollo': {
       initials: 'AP',
+      initialsBg: 'bg-[#E6F4F1]',
+      initialsText: 'text-[#0F766E]',
       status: 'ON TRACK',
       statusBg: 'bg-[#E6F4F1] border-[#C6E8E2]',
       statusText: 'text-[#0F766E]',
@@ -112,6 +116,8 @@ export function TasksView({
     },
     'Project Titan': {
       initials: 'TI',
+      initialsBg: 'bg-[#E6F4F1]',
+      initialsText: 'text-[#0F766E]',
       status: 'ON TRACK',
       statusBg: 'bg-[#E6F4F1] border-[#C6E8E2]',
       statusText: 'text-[#0F766E]',
@@ -120,6 +126,8 @@ export function TasksView({
     },
     'Project Horizon': {
       initials: 'HO',
+      initialsBg: 'bg-[#FEF3C7]',
+      initialsText: 'text-[#B45309]',
       status: 'WATCH',
       statusBg: 'bg-[#FEF3C7] border-[#FDE68A]',
       statusText: 'text-[#B45309]',
@@ -141,7 +149,7 @@ export function TasksView({
   })
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <div className="space-y-8 max-w-6xl mx-auto font-sans">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -160,7 +168,7 @@ export function TasksView({
           <Button
             onClick={onOpenDependencyModal}
             variant="outline"
-            className="text-xs border-[#D1DCD6] text-[#1A2E2B] hover:bg-white px-3.5 py-2.5 rounded-xl gap-1.5"
+            className="text-xs border-[#D1DCD6] text-[#1A2E2B] hover:bg-white px-3.5 py-2.5 rounded-xl gap-1.5 font-medium"
           >
             <Link2 className="w-3.5 h-3.5" />
             <span>Link Dependency</span>
@@ -191,6 +199,8 @@ export function TasksView({
             const isSelected = proj.id === selectedProjectId
             const meta = projectMeta[proj.name] || {
               initials: proj.name.slice(0, 2).toUpperCase(),
+              initialsBg: 'bg-[#EEF2F0]',
+              initialsText: 'text-[#1A2E2B]',
               status: 'ON TRACK',
               statusBg: 'bg-[#E6F4F1] border-[#C6E8E2]',
               statusText: 'text-[#0F766E]',
@@ -202,25 +212,25 @@ export function TasksView({
               <div
                 key={proj.id}
                 onClick={() => setSelectedProjectId(proj.id)}
-                className={`bg-white rounded-2xl border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] cursor-pointer transition-all flex flex-col justify-between space-y-4 ${
+                className={`rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between space-y-4 ${
                   isSelected
-                    ? 'border-[#0A3B39] ring-2 ring-[#0A3B39]/20 shadow-md'
-                    : 'border-[#E5ECE8] hover:border-[#CBDCD5]'
+                    ? 'bg-[#F6FAF8] border-2 border-[#1E4D4A] shadow-sm'
+                    : 'bg-white border border-[#E5ECE8] hover:border-[#CBDCD5] shadow-[0_1px_3px_rgba(0,0,0,0.02)]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#1A2E2B] px-1.5 py-0.5 rounded bg-[#EEF2F0]">
+                    <div className={`w-7 h-7 rounded-lg ${meta.initialsBg} ${meta.initialsText} flex items-center justify-center font-bold text-xs`}>
                       {meta.initials}
-                    </span>
-                    <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${meta.statusBg} ${meta.statusText}`}>
+                    </div>
+                    <span className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${meta.statusBg} ${meta.statusText}`}>
                       {meta.status}
                     </span>
                   </div>
-                  <h3 className="font-bold text-sm text-[#1A2E2B] mt-2 truncate">
+                  <h3 className="font-bold text-sm text-[#1A2E2B] mt-3 truncate">
                     {proj.name}
                   </h3>
-                  <p className="text-xs text-[#5A716E] truncate">
+                  <p className="text-xs text-[#5A716E] truncate mt-0.5">
                     {meta.desc}
                   </p>
                 </div>
